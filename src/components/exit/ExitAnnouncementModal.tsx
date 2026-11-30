@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 
 import { getAppPortalRoot } from '../../appPortal'
 import type { ExitScene } from '../../types/mission'
+import { speak, stopSpeaking } from '../../lib/tts/ttsClient'
 import '../hotspot-modal.css'
 
 type ExitAnnouncementModalProps = {
@@ -11,36 +12,24 @@ type ExitAnnouncementModalProps = {
   onClose: () => void
 }
 
-function speakAnnouncement(text: string, lang: string) {
-  if (!('speechSynthesis' in window)) return false
-  window.speechSynthesis.cancel()
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = lang
-  utterance.rate = 0.85
-  window.speechSynthesis.speak(utterance)
-  return true
-}
-
 export function ExitAnnouncementModal({ scene, isOpen, onClose }: ExitAnnouncementModalProps) {
   const [scriptVisible, setScriptVisible] = useState(false)
-  const lang = scene.announcement.speechLang ?? 'en-NZ'
 
   useEffect(() => {
     if (!isOpen) {
       setScriptVisible(false)
       return
     }
-    return () => {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel()
-    }
+    return stopSpeaking
   }, [isOpen])
 
   if (!isOpen) return null
 
   function play() {
-    if (!speakAnnouncement(scene.announcement.text, lang)) {
-      setScriptVisible(true)
-    }
+    // 소리를 낼 수 없으면 글로 보여 줍니다.
+    void speak('announcer', scene.announcement.text).then((result) => {
+      if (result === 'failed' || result === 'muted') setScriptVisible(true)
+    })
   }
 
   return createPortal(

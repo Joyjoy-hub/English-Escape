@@ -1,6 +1,6 @@
 import type { Expression } from '../types/mission'
 
-import { useSettingsStore } from '../store/settingsStore'
+import { speak } from '../lib/tts/ttsClient'
 import './ExpressionCard.css'
 
 type ExpressionCardProps = {
@@ -9,20 +9,9 @@ type ExpressionCardProps = {
   highlighted?: boolean
 }
 
-function speakEnglish(text: string) {
-  if (!('speechSynthesis' in window)) return
-  window.speechSynthesis.cancel()
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = 'en-US'
-  window.speechSynthesis.speak(utterance)
-}
-
 export function ExpressionCard({ expression, variant = 'default', highlighted = false }: ExpressionCardProps) {
-  const soundEnabled = useSettingsStore((state) => state.soundEnabled)
-
   function handleSpeak() {
-    if (!soundEnabled) return
-    speakEnglish(expression.en)
+    void speak('study', expression.en)
   }
 
   if (variant === 'journal') {

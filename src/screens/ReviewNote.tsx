@@ -1,17 +1,11 @@
 import { useAuthStore } from '../store/authStore'
 import { useCloudSyncStore } from '../store/cloudSyncStore'
 import { useReviewStore } from '../store/reviewStore'
+import { speak, useStopSpeechOnLeave } from '../lib/tts/ttsClient'
 import './ReviewNote.css'
 
-function speakEnglish(text: string) {
-  if (!('speechSynthesis' in window)) return
-  window.speechSynthesis.cancel()
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = 'en-US'
-  window.speechSynthesis.speak(utterance)
-}
-
 export function ReviewNote() {
+  useStopSpeechOnLeave()
   const user = useAuthStore((state) => state.user)
   const authReady = useAuthStore((state) => state.ready)
   const reviewStatus = useCloudSyncStore((state) => state.reviewStatus)
@@ -46,7 +40,7 @@ export function ReviewNote() {
                 <p className="review-label">더 자연스러운 표현</p>
                 <p className="review-natural">{item.natural}</p>
                 <div className="review-actions">
-                  <button type="button" onClick={() => speakEnglish(item.natural)}>
+                  <button type="button" onClick={() => void speak('study', item.natural)}>
                     발음 듣기
                   </button>
                   <button type="button" onClick={() => removeReviewItem(item.id)}>

@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { ExpressionCard } from '../components/ExpressionCard'
+import { useStopSpeechOnLeave } from '../lib/tts/ttsClient'
 import { countryMapPins } from '../data/countryMap'
 import { day1Mission } from '../data/missions/day1'
 import { useGameStore } from '../store/gameStore'
 import './LearnPage.css'
 
 export function LearnPage() {
+  useStopSpeechOnLeave()
   const navigate = useNavigate()
   const mission = useGameStore((state) => state.mission)
   const goToStep = useGameStore((state) => state.goToStep)

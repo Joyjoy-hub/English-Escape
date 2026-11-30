@@ -13,27 +13,22 @@ import { collectExitImageUrls } from '../lib/exitScene'
 import { preloadImages, runPageTransition } from '../store/pageTransitionStore'
 import { useGameStore, type SlotProgress } from '../store/gameStore'
 import type { ChoiceQuality, DialogueChoice, Mission } from '../types/mission'
+import { RETRY_AWKWARD, RETRY_WRONG_AGAIN, RETRY_WRONG_FIRST, THANK_LINE, WELCOME_LINE } from '../data/officerLines'
+import { speak, useStopSpeechOnLeave, type SpeakResult } from '../lib/tts/ttsClient'
 import '../components/CompositeExplore.css'
 import './DialoguePage.css'
 
-const RETRY_AWKWARD = 'Sorry, could you say that again?'
-const RETRY_WRONG_FIRST = 'Oh! Really? Please try again.'
-const RETRY_WRONG_AGAIN = 'Please try again.'
-const THANK_LINE = 'Great, thank you.'
-const WELCOME_LINE = 'Everything looks good. Welcome to New Zealand!'
 const CHOICE_POPUP_DELAY_MS = 800
 const REPLY_HOLD_MS = 2400
 const STAMP_HOLD_MS = 2000
+/** 대사가 끝나기 전에 넘어가지 않도록 더 기다리는 최대 시간 */
+const SPEECH_WAIT_MAX_MS = 6000
 
 type FaceId = 'default' | 'confused' | 'great' | 'surprised'
 
-function speakEnglish(text: string) {
-  if (!('speechSynthesis' in window)) return
-  window.speechSynthesis.cancel()
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = 'en-NZ'
-  utterance.rate = 0.9
-  window.speechSynthesis.speak(utterance)
+function afterSpeech(spoken: Promise<SpeakResult> | null) {
+  const limit = new Promise((resolve) => window.setTimeout(resolve, SPEECH_WAIT_MAX_MS))
+  return Promise.race([spoken ?? Promise.resolve(), limit])
 }
 
 function computeTurnIndex(mission: Mission, slots: SlotProgress): number {
@@ -78,6 +73,15 @@ export function DialoguePage() {
   const busyRef = useRef(false)
   const advancedRef = useRef(false)
   const timersRef = useRef<number[]>([])
+  const stampSpeechRef = useRef<Promise<SpeakResult> | null>(null)
+
+  useStopSpeechOnLeave()
+
+  /** James의 대사를 화면에 표시하고 읽어 줍니다. */
+  const say = useCallback((text: string) => {
+    setLine(text)
+    return speak('james', text)
+  }, [])
 
   const later = useCallback((fn: () => void, ms: number) => {
     const id = window.setTimeout(fn, ms)
@@ -94,7 +98,6 @@ export function DialoguePage() {
     void preloadImages(['/images/airport-bg.jpg'])
     return () => {
       clearLaterTimers()
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel()
     }
   }, [clearLaterTimers])
 
@@ -110,7 +113,7 @@ export function DialoguePage() {
     busyRef.current = false
     setDisabledChoiceIds(new Set())
     setFace('default')
-    setLine(turn.npcText)
+    void say(turn.npcText)
     setShuffledChoices([...turn.choices].sort(() => Math.random() - 0.5))
     setChoicesOpen(false)
 
@@ -118,7 +121,7 @@ export function DialoguePage() {
     return () => {
       window.clearTimeout(popupTimer)
     }
-  }, [turnIndex, showStamp, dialogue.turns])
+  }, [turnIndex, showStamp, dialogue.turns, say])
 
   const finishDialogue = useCallback(() => {
     if (advancedRef.current) return
@@ -166,8 +169,16 @@ export function DialoguePage() {
 
   useEffect(() => {
     if (!showStamp) return
-    const timer = window.setTimeout(finishDialogue, STAMP_HOLD_MS)
-    return () => window.clearTimeout(timer)
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      void afterSpeech(stampSpeechRef.current).then(() => {
+        if (!cancelled) finishDialogue()
+      })
+    }, STAMP_HOLD_MS)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
   }, [showStamp, finishDialogue])
 
   function rejectChoice(choice: DialogueChoice, quality: ChoiceQuality) {
@@ -183,7 +194,7 @@ export function DialoguePage() {
       nextFace = 'surprised'
     }
     const question = dialogue.turns[turnIndex]?.npcText ?? ''
-    setLine(`${notice} ${question}`)
+    void say(`${notice} ${question}`)
     setFace(nextFace)
     setDisabledChoiceIds((current) => {
       const next = new Set(current)
@@ -218,18 +229,20 @@ export function DialoguePage() {
     setChoicesOpen(false)
     fillSlot(choice.slot)
 
-    setLine(turn.reply ?? THANK_LINE)
+    const spoken = say(turn.reply ?? THANK_LINE)
 
     if (!dialogue.turns[turnIndex + 1]) {
       later(() => {
-        setLine(WELCOME_LINE)
-        setShowStamp(true)
+        void afterSpeech(spoken).then(() => {
+          stampSpeechRef.current = say(WELCOME_LINE)
+          setShowStamp(true)
+        })
       }, REPLY_HOLD_MS)
       return
     }
 
     later(() => {
-      setTurnIndex((current) => current + 1)
+      void afterSpeech(spoken).then(() => setTurnIndex(turnIndex + 1))
     }, REPLY_HOLD_MS)
   }
 
@@ -310,7 +323,7 @@ export function DialoguePage() {
         <button
           type="button"
           className="talk-listen talk-btn"
-          onClick={() => listenTarget && speakEnglish(listenTarget.npcText)}
+          onClick={() => listenTarget && void speak('james', listenTarget.npcText)}
         >
           ▶ Listen again
         </button>

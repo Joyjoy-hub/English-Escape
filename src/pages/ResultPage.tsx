@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { ExpressionCard } from '../components/ExpressionCard'
+import { useStopSpeechOnLeave } from '../lib/tts/ttsClient'
 import { HomeButton } from '../components/HomeButton'
 import { day1Mission } from '../data/missions/day1'
 import { useGameStore } from '../store/gameStore'
@@ -12,6 +13,7 @@ import './ResultPage.css'
 const hasNextMission = false
 
 export function ResultPage() {
+  useStopSpeechOnLeave()
   const storedMission = useGameStore((state) => state.mission)
   const hintCount = useGameStore((state) => state.hintCount)
   const mistakes = useGameStore((state) => state.mistakes)

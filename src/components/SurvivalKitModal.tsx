@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { getAppPortalRoot } from '../appPortal'
 
 import { useGameStore } from '../store/gameStore'
-import { useSettingsStore } from '../store/settingsStore'
 import { ExpressionCard } from './ExpressionCard'
+import { speak, stopSpeaking } from '../lib/tts/ttsClient'
 import './SurvivalKitModal.css'
 
 type SurvivalKitModalProps = {
@@ -39,18 +39,14 @@ const TAB_COPY: Record<
   },
 }
 
-function speakEnglish(text: string) {
-  if (!('speechSynthesis' in window)) return
-  window.speechSynthesis.cancel()
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = 'en-US'
-  window.speechSynthesis.speak(utterance)
-}
-
 export function SurvivalKitModal({ isOpen, onClose }: SurvivalKitModalProps) {
   const mission = useGameStore((state) => state.mission)
-  const soundEnabled = useSettingsStore((state) => state.soundEnabled)
   const [tab, setTab] = useState<SurvivalKitTab>('expressions')
+
+  // 수첩을 닫으면 재생 중인 음성을 멈춥니다.
+  useEffect(() => {
+    if (isOpen) return stopSpeaking
+  }, [isOpen])
 
   if (!isOpen) return null
 
@@ -60,8 +56,7 @@ export function SurvivalKitModal({ isOpen, onClose }: SurvivalKitModalProps) {
   const tabMeta = TAB_COPY[tab]
 
   function playWord(word: string) {
-    if (!soundEnabled) return
-    speakEnglish(word)
+    void speak('study', word)
   }
 
   return createPortal(

@@ -5,21 +5,13 @@ import { getAppPortalRoot } from '../appPortal'
 
 import type { ClueId, ListenHotspot } from '../types/mission'
 import { QuizHints } from './QuizHints'
+import { speak, stopSpeaking } from '../lib/tts/ttsClient'
 import './hotspot-modal.css'
 
 type ListenModalProps = {
   hotspot: ListenHotspot | null
   onClose: () => void
   onCollect: (clueId: ClueId, value: string) => void
-}
-
-function speakEnglish(text: string) {
-  if (!('speechSynthesis' in window)) return false
-  window.speechSynthesis.cancel()
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = 'en-US'
-  window.speechSynthesis.speak(utterance)
-  return true
 }
 
 export function ListenModal({ hotspot, onClose, onCollect }: ListenModalProps) {
@@ -33,18 +25,18 @@ export function ListenModal({ hotspot, onClose, onCollect }: ListenModalProps) {
     setFeedback(null)
     setWrongId(null)
     setSpeechError(null)
-    return () => {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel()
-    }
+    return stopSpeaking
   }, [hotspot?.id])
 
   if (!hotspot) return null
 
   function play() {
     if (!hotspot) return
-    if (!speakEnglish(hotspot.text)) {
-      setSpeechError('This browser cannot play the audio.')
-    }
+    setSpeechError(null)
+    void speak('announcer', hotspot.text).then((result) => {
+      if (result === 'failed') setSpeechError('Audio is not available right now.')
+      if (result === 'muted') setSpeechError('Sound is off. Turn it on in Settings.')
+    })
   }
 
   function choose(choiceId: string) {
