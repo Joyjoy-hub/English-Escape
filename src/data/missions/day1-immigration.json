@@ -50,6 +50,60 @@
   ],
   "scene": {
     "backgroundImage": "/airport-scene.jpg",
+    "exploreMode": "composite",
+    "composite": {
+      "backgroundImage": "/images/immigration-bg.jpg",
+      "objects": [
+        {
+          "id": "sign",
+          "label": "안내판 읽기",
+          "kind": "interactive",
+          "image": "/images/sign.png",
+          "leftPercent": 20.16,
+          "topPercent": 7.22,
+          "widthPercent": 36.72,
+          "hotspotId": "wall-sign"
+        },
+        {
+          "id": "speaker",
+          "label": "방송 듣기",
+          "kind": "interactive",
+          "image": "/images/speaker.png",
+          "leftPercent": 65.62,
+          "topPercent": 8.89,
+          "widthPercent": 9.69,
+          "hotspotId": "speaker"
+        },
+        {
+          "id": "counter",
+          "kind": "decor",
+          "image": "/images/counter.png",
+          "leftPercent": 21.25,
+          "topPercent": 67.08,
+          "widthPercent": 33.12
+        },
+        {
+          "id": "card",
+          "label": "입국카드 읽기",
+          "kind": "interactive",
+          "image": "/images/card.png",
+          "leftPercent": 31.25,
+          "topPercent": 54.03,
+          "widthPercent": 9.61,
+          "hotspotId": "arrival-card"
+        },
+        {
+          "id": "drawer",
+          "label": "잠긴 서랍",
+          "kind": "interactive",
+          "image": "/images/drawer.png",
+          "leftPercent": 55.94,
+          "topPercent": 49.03,
+          "widthPercent": 24.53,
+          "hotspotId": "drawer"
+        }
+      ]
+    },
     "panels": [
       {
         "id": "lounge",
@@ -232,17 +286,19 @@
     ]
   },
   "dialogue": {
-    "npcName": "Officer Patel",
+    "npcName": "Officer James",
     "goal": "방문 목적, 체류 기간, 숙소를 자연스러운 영어로 말하세요.",
     "slots": [
-      { "id": "purpose", "label": "방문 목적" },
-      { "id": "duration", "label": "체류 기간" },
-      { "id": "lodging", "label": "숙소" }
+      { "id": "purpose", "label": "Purpose" },
+      { "id": "duration", "label": "Length of stay" },
+      { "id": "lodging", "label": "Accommodation" }
     ],
     "turns": [
       {
         "id": "ask-purpose",
         "npcText": "Hello. What is the purpose of your visit?",
+        "reply": "Great! Have fun with your studies.",
+        "hint": "Start with: I'm here to …",
         "choices": [
           {
             "id": "purpose-good",
@@ -270,6 +326,8 @@
       {
         "id": "ask-duration",
         "npcText": "How long will you stay?",
+        "reply": "Three months? Enjoy your time in New Zealand!",
+        "hint": "Check your arrival card.",
         "choices": [
           {
             "id": "duration-good",
@@ -297,6 +355,8 @@
       {
         "id": "ask-lodging",
         "npcText": "Where will you be staying?",
+        "reply": "A homestay in Auckland? That sounds lovely!",
+        "hint": "Check your homestay letter.",
         "choices": [
           {
             "id": "lodging-good",
@@ -327,6 +387,75 @@
     "requiredClueIds": ["computer", "passport", "guide", "phone", "officer", "drawer"],
     "requiredLockId": "drawer",
     "requireDialogue": true,
-    "message": "서랍에서 여권을 찾았습니다. 심사관의 질문을 마치고 입국 심사를 통과했습니다."
+    "message": "서랍에서 여권을 찾았습니다. 심사관의 질문을 마치고 입국 심사를 통과했습니다.",
+    "scene": {
+      "backgroundImage": "/images/exit-bg.jpg",
+      "announcement": {
+        "title": "Airport Announcement",
+        "text": "Your exit is door seven.",
+        "speechLang": "en-NZ"
+      },
+      "keypadChoices": [5, 7, 9],
+      "correctDoor": 7,
+      "objects": [
+        {
+          "id": "door-5",
+          "kind": "door",
+          "number": 5,
+          "image": "/images/door-5.png",
+          "leftPercent": 11.88,
+          "topPercent": 24.44,
+          "widthPercent": 22.11,
+          "label": "Door 5"
+        },
+        {
+          "id": "door-7",
+          "kind": "door",
+          "number": 7,
+          "image": "/images/door-7.png",
+          "leftPercent": 38.91,
+          "topPercent": 24.44,
+          "widthPercent": 22.66,
+          "label": "Door 7"
+        },
+        {
+          "id": "door-9",
+          "kind": "door",
+          "number": 9,
+          "image": "/images/door-9.png",
+          "leftPercent": 66.33,
+          "topPercent": 24.44,
+          "widthPercent": 22.11,
+          "label": "Door 9"
+        },
+        {
+          "id": "exit-sign",
+          "kind": "sign",
+          "image": "/images/exit-sign.png",
+          "leftPercent": 29.06,
+          "topPercent": 7.64,
+          "widthPercent": 42.19,
+          "label": "Listen to the exit announcement"
+        },
+        {
+          "id": "keypad",
+          "kind": "keypad",
+          "image": "/images/keypad.png",
+          "leftPercent": 85.16,
+          "topPercent": 50.56,
+          "widthPercent": 11.41,
+          "label": "Door number keypad"
+        }
+      ],
+      "copy": {
+        "idle": "Tap the EXIT sign to find your exit door!",
+        "lockedDoor": "This door is locked. Choose a number on the keypad.",
+        "wrongKeypad": "Try again. Listen to the announcement once more.",
+        "success": "Door 7 is open. You escaped the airport!",
+        "hintStatus": "Tap the EXIT sign to hear the announcement.",
+        "alreadyOpen": "The door is already open.",
+        "keypadTitle": "Which door?"
+      }
+    }
   }
 }

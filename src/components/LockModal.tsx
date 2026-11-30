@@ -49,7 +49,7 @@ export function LockModal({ hotspot, clues, onClose, onUnlock }: LockModalProps)
   return createPortal(
     <div className="hotspot-modal-backdrop" onClick={onClose}>
       <div
-        className="hotspot-modal-panel"
+        className="hotspot-modal-panel modal-pop-in"
         role="dialog"
         aria-modal="true"
         aria-labelledby="lock-modal-title"

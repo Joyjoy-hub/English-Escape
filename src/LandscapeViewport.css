@@ -260,8 +260,8 @@
   margin-top: 10px;
 }
 
-/* —— 대화 —— */
-.app-landscape-stage .dialogue-page {
+/* —— 대화 (talk stage) —— */
+.app-landscape-stage .dialogue-page.talk-stage {
   width: 100%;
   max-width: none;
   height: 100%;
@@ -269,40 +269,7 @@
   margin: 0;
   border: 0;
   overflow: hidden;
-}
-
-.app-landscape-stage .dialogue-header {
-  flex-shrink: 0;
-  padding: 8px 12px 0;
-  gap: 8px;
-}
-
-.app-landscape-stage .dialogue-header h1 {
-  font-size: clamp(16px, 5cqh, 20px);
-}
-
-.app-landscape-stage .dialogue-goals {
-  flex-shrink: 0;
-  margin-top: 6px;
-  padding: 0 12px 6px;
-}
-
-.app-landscape-stage .dialogue-chat {
-  flex: 1;
-  min-height: 0;
-  padding: 6px 12px 10px;
-}
-
-.app-landscape-stage .dialogue-composer {
-  flex-shrink: 0;
-  padding: 8px 12px max(8px, env(safe-area-inset-bottom));
-}
-
-.app-landscape-stage .dialogue-kit {
-  max-width: min(200px, 38%);
-  min-height: 40px;
-  padding: 8px 10px;
-  font-size: 13px;
+  background: #110c09;
 }
 
 /* —— 탐색 —— */

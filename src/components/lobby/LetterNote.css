@@ -1,0 +1,93 @@
+.letter-note {
+  position: absolute;
+  left: 10%;
+  top: 20%;
+  z-index: 6;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2cqw;
+  width: 40.5%;
+  height: 62%;
+  padding: 2.4cqw 2.6cqw;
+  transform: rotate(-4deg);
+  border-radius: 0.8cqw 1cqw 3cqw 0.8cqw;
+  background: radial-gradient(ellipse at 45% 40%, #fdebd1, #f1d3ac 78%, #e0b98c);
+  box-shadow: 0 1.4cqw 3cqw rgba(0, 0, 0, 0.45);
+  color: #3a2012;
+  animation: letter-note-in 0.3s ease both;
+}
+
+.letter-note::before {
+  position: absolute;
+  inset: 1.5cqw;
+  border: 0.14cqw solid rgba(150, 100, 60, 0.55);
+  pointer-events: none;
+  content: '';
+}
+
+.letter-note-fern {
+  flex: 0 0 auto;
+  width: 9cqw;
+  color: #3a2012;
+}
+
+.letter-note-grid {
+  display: grid;
+  flex: 1;
+  align-self: stretch;
+  align-items: center;
+  justify-items: center;
+}
+
+.letter-note .letter-note-tile {
+  position: relative;
+  z-index: 1;
+  width: 6.4cqw;
+  height: 6.4cqw;
+  padding: 0;
+  border: 0.18cqw solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: #3a2012;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 4.6cqw;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.letter-note .letter-note-tile:hover:not(:disabled),
+.letter-note .letter-note-tile:focus-visible {
+  outline: none;
+  border-color: #b97a35;
+  background: rgba(255, 246, 225, 0.8);
+}
+
+.letter-note .letter-note-tile:disabled {
+  cursor: default;
+}
+
+.letter-note .letter-note-tile.is-used {
+  border-color: #9a5a22;
+  background: rgba(201, 135, 60, 0.3);
+}
+
+@keyframes letter-note-in {
+  from {
+    opacity: 0;
+    transform: rotate(-4deg) scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: rotate(-4deg) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter-note {
+    animation: none;
+  }
+}

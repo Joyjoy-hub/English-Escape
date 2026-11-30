@@ -63,7 +63,7 @@ export function ListenModal({ hotspot, onClose, onCollect }: ListenModalProps) {
   return createPortal(
     <div className="hotspot-modal-backdrop" onClick={onClose}>
       <div
-        className="hotspot-modal-panel"
+        className="hotspot-modal-panel modal-pop-in"
         role="dialog"
         aria-modal="true"
         aria-labelledby="listen-modal-title"

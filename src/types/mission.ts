@@ -92,8 +92,31 @@ export type ScenePanel = {
   image: string;
 };
 
+/** day1 탐험: `composite`(합성 1장면) 또는 `panels`(가로 패널). 미지정 시 panels 유지 */
+export type ExploreMode = "composite" | "panels";
+
+export type SceneCompositeObject = {
+  id: string;
+  label?: string;
+  kind: "interactive" | "decor";
+  image: string;
+  leftPercent: number;
+  topPercent: number;
+  widthPercent: number;
+  /** interactive일 때 연결할 `scene.hotspots` id */
+  hotspotId?: string;
+};
+
+export type SceneComposite = {
+  backgroundImage: string;
+  objects: SceneCompositeObject[];
+};
+
 export type Scene = {
   backgroundImage: string;
+  exploreMode?: ExploreMode;
+  /** exploreMode가 `composite`일 때 합성 탐색 레이아웃 */
+  composite?: SceneComposite;
   /** 옆으로 넘기는 탐색 구역 */
   panels?: ScenePanel[];
   /** 있으면 탐색 화면은 사물 클릭 + 스텁 모달 모드 */
@@ -121,6 +144,9 @@ export type DialogueChoice = {
 export type DialogueTurn = {
   id: string;
   npcText: string;
+  /** 정답을 골랐을 때 NPC의 대답 */
+  reply?: string;
+  hint?: string;
   choices: DialogueChoice[];
 };
 
@@ -131,11 +157,46 @@ export type Dialogue = {
   turns: DialogueTurn[];
 };
 
+export type ExitSceneObject = {
+  id: string;
+  kind: "door" | "sign" | "keypad";
+  image: string;
+  leftPercent: number;
+  topPercent: number;
+  widthPercent: number;
+  number?: number;
+  label?: string;
+};
+
+export type ExitSceneCopy = {
+  idle: string;
+  lockedDoor: string;
+  wrongKeypad: string;
+  success: string;
+  hintStatus: string;
+  alreadyOpen?: string;
+  keypadTitle?: string;
+};
+
+export type ExitScene = {
+  backgroundImage: string;
+  announcement: {
+    title: string;
+    text: string;
+    speechLang?: string;
+  };
+  keypadChoices: number[];
+  correctDoor: number;
+  objects: ExitSceneObject[];
+  copy: ExitSceneCopy;
+};
+
 export type MissionExit = {
   requiredClueIds: ClueId[];
   requiredLockId: string;
   requireDialogue: boolean;
   message: string;
+  scene?: ExitScene;
 };
 
 export type Mission = {

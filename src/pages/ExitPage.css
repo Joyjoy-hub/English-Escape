@@ -1,0 +1,125 @@
+.exit-screen {
+  background: #110c09;
+}
+
+.exit-stage {
+  container-type: inline-size;
+  transition: transform 0.8s ease;
+  transform-origin: var(--exit-zoom-x, 50%) var(--exit-zoom-y, 40%);
+}
+
+.exit-stage--zoom {
+  transform: scale(1.38);
+}
+
+.exit-stage--warm::after {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 70% 80% at var(--exit-zoom-x, 50%) var(--exit-zoom-y, 40%),
+    rgba(255, 248, 230, 0.82),
+    rgba(255, 235, 200, 0.35) 45%,
+    transparent 72%
+  );
+  animation: exit-warm-light 0.8s ease forwards;
+  content: '';
+}
+
+@keyframes exit-warm-light {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.exit-bg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.exit-obj {
+  position: absolute;
+  z-index: 3;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.exit-obj img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.exit-obj:hover,
+.exit-obj:focus-visible,
+.exit-obj.is-hint {
+  outline: none;
+  filter: drop-shadow(0 0 10px #ffc23d);
+}
+
+.exit-hud {
+  justify-content: flex-end;
+}
+
+.exit-hud-spacer {
+  display: none;
+}
+
+.exit-status-bar {
+  position: absolute;
+  right: 1%;
+  bottom: 1%;
+  left: 1%;
+  z-index: 8;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 8%;
+  padding: 0.6em 1em;
+  border: 2px solid #c9a15c;
+  border-radius: 12px;
+  background: #241912;
+  color: #fbf1dc;
+  font-size: max(12px, 1.5cqw);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exit-stage {
+    transition: none;
+  }
+
+  .exit-stage--zoom {
+    transform: none;
+  }
+
+  .exit-stage--warm::after {
+    animation-duration: 0.2s;
+  }
+}
+
+.app-landscape-stage .exit-screen {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.app-landscape-stage .exit-screen .explore-stage-16x9 {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: unset;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}

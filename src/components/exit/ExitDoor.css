@@ -1,0 +1,50 @@
+.exit-door {
+  position: absolute;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.exit-door-size {
+  display: block;
+  visibility: hidden;
+  width: 100%;
+  height: auto;
+}
+
+.exit-door-leaf {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: transform 1s ease;
+}
+
+.exit-door-leaf--left {
+  clip-path: inset(0 50% 0 0);
+}
+
+.exit-door-leaf--right {
+  clip-path: inset(0 0 0 50%);
+}
+
+.exit-door.is-open {
+  filter: brightness(1.1);
+}
+
+.exit-door.is-open .exit-door-leaf--left {
+  transform: translateX(-44%);
+}
+
+.exit-door.is-open .exit-door-leaf--right {
+  transform: translateX(44%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exit-door-leaf {
+    transition-duration: 0.2s;
+  }
+}

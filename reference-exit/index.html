@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>English Escape - 출구</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#110c09;color:#fbf1dc;font-family:Georgia,serif}
+.stage{position:relative;width:min(100vw,calc(100vh * 16 / 9));aspect-ratio:16/9;container-type:inline-size}
+.bg{display:block;width:100%;height:100%}
+.obj{position:absolute;display:block;padding:0;border:0;background:none}
+.obj>img{display:block;width:100%}
+button{font-family:inherit;cursor:pointer}
+button.obj:hover,button.obj:focus-visible,.obj.hint{outline:none;filter:drop-shadow(0 0 10px #ffc23d)}
+.door{top:24.44%}
+.leaf{position:absolute;inset:0;width:100%;height:100%;transition:transform 1s ease}
+.l{clip-path:inset(0 50% 0 0)} .r{clip-path:inset(0 0 0 50%)}
+.door{overflow:hidden}
+.door .size{visibility:hidden}
+.door.open{filter:brightness(1.1)}
+.door.open .l{transform:translateX(-44%)} .door.open .r{transform:translateX(44%)}
+.chip{position:absolute;top:2%;background:#2a1d14;color:#fbf1dc;border:2px solid #c9a15c;border-radius:30px;padding:.6cqw 1.4cqw;font-size:max(12px,1.3cqw)}
+.bar{position:absolute;left:1%;right:1%;bottom:1%;min-height:8%;display:flex;align-items:center;justify-content:center;background:#241912;border:2px solid #c9a15c;border-radius:12px;font-size:max(12px,1.5cqw)}
+dialog{width:min(480px,92vw);padding:24px;background:#f1e3c2;color:#2a1c12;border:6px solid #8a6a38;border-radius:12px;font-size:18px;text-align:center}
+dialog::backdrop{background:rgba(10,6,4,.6)}
+dialog button{font:inherit;min-height:56px;min-width:72px;margin:5px;border:2px solid #8a6a38;border-radius:8px;background:#fff8e6;color:#2a1c12}
+.num{background:#3a2a22;color:#fff;font-size:28px}
+</style></head><body>
+<main class="stage">
+  <img class="bg" src="images/exit-bg.jpg" alt="공항 출구">
+  <button class="obj door" id="d5" data-n="5" style="left:11.88%;width:22.11%" aria-label="5번 문"></button>
+  <button class="obj door" id="d7" data-n="7" style="left:38.91%;width:22.66%" aria-label="7번 문"></button>
+  <button class="obj door" id="d9" data-n="9" style="left:66.33%;width:22.11%" aria-label="9번 문"></button>
+  <button class="obj" id="sign" style="left:29.06%;top:7.64%;width:42.19%" aria-label="출구 안내 듣기"><img src="images/exit-sign.png" alt=""></button>
+  <button class="obj" id="keypad" style="left:85.16%;top:50.56%;width:11.41%" aria-label="문 번호 키패드"><img src="images/keypad.png" alt=""></button>
+  <button class="chip" id="hint" style="left:1.5%">힌트</button>
+  <button class="chip" id="reset" style="right:1.5%">다시 시작</button>
+  <div class="bar" id="msg" role="status"></div>
+</main>
+<dialog id="box"></dialog>
+<script>
+const ANSWER=7;                                  // 정답 문 번호 (임시)
+const SAY='Your exit is door seven.';            // 안내 방송 (임시)
+const $=id=>document.getElementById(id), box=$('box');
+const msg=t=>$('msg').textContent=t;
+let done=false;
+document.querySelectorAll('.door').forEach(d=>{
+  const src='images/door-'+d.dataset.n+'.png';
+  d.innerHTML='<img class="size" src="'+src+'" alt=""><img class="leaf l" src="'+src+'" alt=""><img class="leaf r" src="'+src+'" alt="">';
+  d.onclick=()=>msg(done&&+d.dataset.n===ANSWER?'공항 탈출 성공!':'문이 잠겨 있어요. 키패드에서 번호를 고르세요.');
+});
+function show(html){box.innerHTML=html+'<p id="fb" role="status"></p><button id="close">닫기</button>';box.showModal();$('close').onclick=()=>box.close()}
+$('sign').onclick=()=>{
+  show('<h2>Airport Announcement</h2><button id="play">▶ 안내 듣기</button><button id="script">글로 보기</button>');
+  $('play').onclick=()=>{if(!window.speechSynthesis){$('fb').textContent=SAY;return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(SAY);u.lang='en-NZ';u.rate=.85;speechSynthesis.speak(u)};
+  $('script').onclick=()=>$('fb').textContent=SAY;
+};
+$('keypad').onclick=()=>{
+  if(done){msg('이미 문이 열렸어요.');return}
+  show('<h2>Which door?</h2>'+[5,7,9].map(n=>'<button class="num" data-k="'+n+'">'+n+'</button>').join(''));
+  box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
+    if(+b.dataset.k!==ANSWER){$('fb').textContent='Try again. 안내를 다시 들어보세요.';return}
+    done=true;box.close();$('d'+ANSWER).classList.add('open');msg('Door '+ANSWER+' is open. 공항 탈출 성공!');
+  });
+};
+$('hint').onclick=()=>{const t=$('sign');t.classList.add('hint');setTimeout(()=>t.classList.remove('hint'),1800);msg('Exit 표지판을 눌러 안내를 들어보세요.')};
+function reset(){done=false;document.querySelectorAll('.door').forEach(d=>d.classList.remove('open'));msg('안내를 듣고 나갈 문을 고르세요')}
+$('reset').onclick=reset;reset();
+</script>
+</body></html>

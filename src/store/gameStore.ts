@@ -35,6 +35,7 @@ type GameActions = {
   collectClue: (clueId: ClueId, value: string) => void
   unlockLock: (lockId: string) => void
   fillSlot: (slotId: DialogueSlotId) => void
+  completeLobbyStage: (stageId: string) => void
   recordMistake: (mistake: MistakeRecord) => void
   useHint: () => void
   resetMission: () => void
@@ -69,6 +70,10 @@ function allSlotsFilled(mission: Mission, slots: SlotProgress): boolean {
   return mission.dialogue.slots.length > 0 && mission.dialogue.slots.every((slot) => slots[slot.id])
 }
 
+function hasExitScene(mission: Mission): boolean {
+  return Boolean(mission.exit.scene)
+}
+
 function canGoTo(state: GameState, step: GameStep): boolean {
   const { mission } = state
   if (!mission) return false
@@ -78,8 +83,19 @@ function canGoTo(state: GameState, step: GameStep): boolean {
   if (step === 'dialogue') {
     return state.step === 'explore' || state.step === 'exit'
   }
-  if (step === 'exit') return state.step === 'dialogue' && allSlotsFilled(mission, state.slots)
-  if (step === 'result') return state.step === 'exit'
+  if (step === 'exit') {
+    return (
+      state.step === 'dialogue' && allSlotsFilled(mission, state.slots) && hasExitScene(mission)
+    )
+  }
+  if (step === 'result') {
+    if (state.step === 'exit') return true
+    return (
+      state.step === 'dialogue' &&
+      allSlotsFilled(mission, state.slots) &&
+      !hasExitScene(mission)
+    )
+  }
   return false
 }
 
@@ -112,7 +128,8 @@ export const useGameStore = create<GameStore>()(
           if (!state.mission || state.step !== 'explore' || state.unlockedLockIds.includes(lockId)) {
             return state
           }
-          const hotspot = state.mission.scene.hotspots.find((item) => item.id === lockId)
+          const mission = resolveMission(state.mission)
+          const hotspot = mission.scene.hotspots.find((item) => item.id === lockId)
           if (!hotspot || hotspot.type !== 'lock') return state
           const ready = hotspot.requires.every((clueId) => hasClue(state.clues, clueId))
           if (!ready) return state
@@ -128,9 +145,19 @@ export const useGameStore = create<GameStore>()(
           return { slots }
         }),
 
+      // 로비 퍼즐 진행은 unlockedLockIds에 기록합니다 (기존 저장·클라우드 구조 그대로).
+      completeLobbyStage: (stageId) =>
+        set((state) => {
+          if (!state.mission || state.step !== 'dialogue') return state
+          if (state.unlockedLockIds.includes(stageId)) return state
+          return { unlockedLockIds: [...state.unlockedLockIds, stageId] }
+        }),
+
       recordMistake: (mistake) =>
         set((state) => {
           if (!state.mission) return state
+          const last = state.mistakes[state.mistakes.length - 1]
+          if (last?.text === mistake.text) return state
           return { mistakes: [...state.mistakes, mistake] }
         }),
 
@@ -149,10 +176,10 @@ export const useGameStore = create<GameStore>()(
     {
       name: 'english-escape-game',
       storage: createJSONStorage(() => localStorage),
-      version: 2,
-      migrate: (persistedState, version) => {
+      version: 3,
+      migrate: (persistedState) => {
         const state = persistedState as GameState
-        if (version < 2 && state.mission?.id === day1Mission.id) {
+        if (state.mission?.id === day1Mission.id) {
           state.mission = day1Mission
         }
         return state

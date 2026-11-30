@@ -1,0 +1,65 @@
+.clue-bag-bar {
+  position: absolute;
+  right: 1%;
+  bottom: 0;
+  left: 1%;
+  z-index: 8;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  height: 11%;
+  min-height: 44px;
+  max-height: 76px;
+  padding: 0 1.8cqw;
+  border: 2px solid #c9a15c;
+  border-radius: 12px;
+  background: #241912;
+  color: #fbf1dc;
+  font-size: max(11px, 1.3cqw);
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.clue-bag-bar__count {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.clue-bag-bar__slot {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 4.2cqw;
+  height: 4.2cqw;
+  min-width: 28px;
+  min-height: 28px;
+  border: 1px dashed #c9a15c;
+  border-radius: 8px;
+  font-size: max(14px, 2cqw);
+  font-weight: 700;
+}
+
+.clue-bag-bar__msg {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: auto;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .clue-bag-bar {
+    gap: 6px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .clue-bag-bar__count {
+    font-size: 10px;
+  }
+
+  .clue-bag-bar__msg {
+    font-size: 10px;
+  }
+}

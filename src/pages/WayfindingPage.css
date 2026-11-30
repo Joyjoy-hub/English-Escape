@@ -1,0 +1,168 @@
+/* 배경 전환 */
+.way-bg {
+  animation: way-fade 0.45s ease both;
+}
+
+@keyframes way-fade {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Liam의 안내 (상단 고정) */
+.way-directions {
+  position: absolute;
+  top: 2.4%;
+  left: 22.5%;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 56%;
+  padding: 0.7cqw 1.4cqw;
+  border: 0.18cqw solid #8b603c;
+  border-radius: 1.4cqw;
+  background: #fff0da;
+  box-shadow: 0 0.4cqw 1cqw #35201566;
+  color: #302014;
+  font-size: 1.45cqw;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.way-directions strong {
+  color: #926039;
+  font-size: 1.15cqw;
+}
+
+/* 방향 화살표 */
+.way-arrows {
+  position: absolute;
+  right: 8%;
+  bottom: 13%;
+  left: 8%;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.lobby-stage .way-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 15cqw;
+  padding: 0.8cqw 0 1cqw;
+  border: 0.22cqw solid #e0b270;
+  border-radius: 1.8cqw;
+  background: rgba(42, 29, 20, 0.88);
+  color: #ffe6b0;
+  font-family: inherit;
+  font-size: 1.55cqw;
+  cursor: pointer;
+}
+
+.way-arrow span {
+  font-size: 5cqw;
+  line-height: 1;
+}
+
+.way-arrow--straight {
+  margin-bottom: 4%;
+}
+
+.lobby-stage .way-arrow:hover,
+.lobby-stage .way-arrow:focus-visible {
+  outline: none;
+  background: #5a3d24;
+  box-shadow: 0 0 2cqw #ffd36b;
+}
+
+/* 장소 선택 */
+.lobby-stage .way-place {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  border: 0.2cqw solid rgba(255, 211, 107, 0.65);
+  border-radius: 1.4cqw;
+  background: transparent;
+  cursor: pointer;
+}
+
+.way-place span {
+  transform: translateY(50%);
+  padding: 0.7cqw 1.4cqw;
+  border: 0.18cqw solid #e0b270;
+  border-radius: 3cqw;
+  background: #2a1d14;
+  color: #ffe6b0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.5cqw;
+  white-space: nowrap;
+}
+
+.lobby-stage .way-place:hover,
+.lobby-stage .way-place:focus-visible {
+  outline: none;
+  background: rgba(255, 211, 107, 0.2);
+  box-shadow: 0 0 2cqw #ffd36b;
+}
+
+/* 출입문 */
+.lobby-stage .way-door {
+  position: absolute;
+  z-index: 4;
+  padding: 0;
+  border: 0.25cqw solid #8fe0a0;
+  border-radius: 0.8cqw;
+  background: transparent;
+  cursor: pointer;
+  animation: way-door-glow 1.4s ease-in-out infinite;
+}
+
+@keyframes way-door-glow {
+  50% {
+    box-shadow: 0 0 2.6cqw 0.6cqw rgba(143, 224, 160, 0.85);
+  }
+}
+
+.lobby-stage .way-door.is-open {
+  background: radial-gradient(ellipse at center, #fffdf0, rgba(255, 244, 205, 0.7) 60%, transparent);
+  cursor: default;
+  animation: way-fade 0.6s ease both;
+}
+
+/* 탈출 성공 */
+.way-success {
+  position: absolute;
+  top: 74%;
+  left: 50%;
+  z-index: 8;
+  transform: translate(-50%, -50%);
+  padding: 1.6cqw 3.4cqw;
+  border: 0.3cqw solid #e0b270;
+  border-radius: 1.6cqw;
+  background: #fff4dc;
+  box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, 0.4);
+  color: #302014;
+  font-size: 3.2cqw;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .way-bg,
+  .lobby-stage .way-door,
+  .lobby-stage .way-door.is-open {
+    animation: none;
+  }
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>English Escape - Immigration Talk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#110c09;color:#fbf1dc;font-family:Georgia,serif}
+.stage{position:relative;overflow:hidden;width:min(100vw,calc(100vh * 16 / 9));aspect-ratio:16/9;container-type:inline-size}
+.bg{position:absolute;inset:0;width:100%;height:100%}
+.face{position:absolute;left:18.75%;top:1.1%;width:45.8%;opacity:0;transition:opacity .2s;pointer-events:none}
+.face.on{opacity:1}
+.face[data-f=great]{transform:translateX(4%)}
+.choices{position:absolute;right:2.5%;bottom:32%;width:31%;display:flex;flex-direction:column;gap:.8cqw}
+button{font-family:inherit;cursor:pointer;background:#2a1d14;color:#fbf1dc;border:2px solid #c9a15c;border-radius:12px}
+.choices button{padding:1.1cqw 1.4cqw;text-align:left;font-size:1.55cqw}
+button:hover,button:focus-visible{background:#4a3423}
+.talk{position:absolute;left:5%;right:5%;bottom:11.5%;height:18%;padding:2.4cqw 4cqw;background:rgba(45,32,23,.95);border:2px solid #c9a15c;border-radius:14px;font-size:1.9cqw;line-height:1.6}
+.name{position:absolute;left:2cqw;top:-2cqw;padding:.4cqw 2cqw;background:#2d2017;border:2px solid #c9a15c;border-radius:10px;color:#f0cf8e}
+.bar{position:absolute;left:1%;right:1%;bottom:0;height:10%;display:flex;align-items:center;gap:2cqw;padding:0 2cqw;background:#241912;border:2px solid #c9a15c;border-radius:12px;font-size:1.4cqw}
+.bar button{margin-left:auto;padding:.6cqw 1.6cqw;font-size:1.3cqw;border-radius:30px}
+.chip{position:absolute;top:2%;padding:.6cqw 1.4cqw;font-size:1.3cqw;border-radius:30px}
+.stamp{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-8deg);padding:2cqw 4cqw;border:.6cqw double #a8231c;border-radius:14px;background:rgba(255,248,230,.95);color:#a8231c;font-size:4cqw;font-weight:700;animation:stamp .3s ease;white-space:nowrap}
+@keyframes stamp{from{transform:translate(-50%,-50%) rotate(-8deg) scale(2);opacity:0}}
+[hidden]{display:none!important}
+@media(max-width:700px){
+ .stage{width:100vw;aspect-ratio:auto;height:100vh;height:100dvh}
+ .bg{object-fit:cover}
+ .face{left:50%;top:7%;width:100%;max-width:440px;translate:-50% 0}
+ .choices{left:12px;right:12px;width:auto;bottom:250px;gap:6px}
+ .choices button{font-size:16px;padding:12px}
+ .talk{left:12px;right:12px;bottom:92px;height:140px;padding:22px 16px;font-size:17px}
+ .name{left:12px;top:-14px;padding:2px 12px}
+ .bar{height:80px;flex-wrap:wrap;gap:4px;padding:8px 12px;font-size:13px;align-content:center}
+ .bar button{font-size:13px;padding:8px 12px}
+ .chip{font-size:14px;padding:8px 14px}
+ .stamp{font-size:28px;padding:16px 24px;border-width:5px}
+}
+</style></head><body>
+<main class="stage">
+  <img class="bg" src="images/airport-bg.jpg" alt="Airport arrival hall">
+  <img class="face on" data-f="default" src="images/james-default.png" alt="Officer James">
+  <img class="face" data-f="confused" src="images/james-confused.png" alt="">
+  <img class="face" data-f="great" src="images/james-great.png" alt="">
+  <img class="face" data-f="surprised" src="images/james-surprised.png" alt="">
+  <button class="chip" id="hint" style="left:1.5%">Hint</button>
+  <button class="chip" id="reset" style="right:1.5%">Restart</button>
+  <div class="choices" id="choices"></div>
+  <div class="talk"><div class="name">Officer James</div><div id="line" aria-live="polite"></div></div>
+  <div class="bar"><span id="checks"></span><button id="listen">▶ Listen again</button></div>
+  <div class="stamp" id="stamp" hidden>APPROVED</div>
+</main>
+<script>
+// Sample lines. In the game, use the dialogue data from the mission JSON.
+const turns=[
+ {slot:'Purpose',q:'Good evening. May I see your passport? What is the purpose of your visit?',hint:"Start with: I'm here to ...",
+  c:[["I'm here to study English.",'great'],["I'm three months.",'confused'],['I lost my passport.','surprised']]},
+ {slot:'Length of stay',q:'How long will you stay in New Zealand?',hint:'Check your arrival card.',
+  c:[['For three months.','great'],["I'm a student.",'confused'],['For thirty years.','surprised']]},
+ {slot:'Accommodation',q:'Where are you going to stay?',hint:'Check your homestay letter.',
+  c:[["I'll stay with a homestay family.",'great'],['I stay for study.','confused'],["I don't have anywhere to stay.",'surprised']]}
+];
+const reply={confused:'Sorry, could you say that again?',surprised:'Oh! Really? Please check your documents and tell me again.'};
+const $=id=>document.getElementById(id);
+let i=0,busy=false,timers=[];
+const later=(f,t)=>timers.push(setTimeout(f,t));
+const face=f=>document.querySelectorAll('.face').forEach(x=>x.classList.toggle('on',x.dataset.f===f));
+const say=t=>$('line').textContent=t;
+const checks=()=>$('checks').textContent=turns.map((t,n)=>(n<i?'☑ ':'☐ ')+t.slot).join('   ');
+function ask(){
+  busy=false;face('default');say(turns[i].q);checks();$('choices').innerHTML='';
+  // shuffle so the right answer is not always first
+  [...turns[i].c].sort(()=>Math.random()-.5).forEach(([text,mood])=>{
+    const b=document.createElement('button');b.textContent=text;b.onclick=()=>pick(mood);$('choices').append(b);
+  });
+}
+function pick(mood){
+  if(busy)return;busy=true;face(mood);
+  if(mood!=='great'){say(reply[mood]);later(()=>busy=false,500);return}
+  i++;checks();$('choices').innerHTML='';
+  if(i<turns.length){say('Great, thank you.');later(ask,1200);return}
+  say('Everything looks good. Welcome to New Zealand!');
+  later(()=>{$('stamp').hidden=false},700);
+  later(()=>say('(In the game, the exit screen opens here.)'),2400);
+}
+$('hint').onclick=()=>{if(i<turns.length)say(turns[i].q+'  💡 '+turns[i].hint)};
+$('listen').onclick=()=>{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(turns[Math.min(i,2)].q);u.lang='en-NZ';u.rate=.9;speechSynthesis.speak(u)};
+$('reset').onclick=()=>{timers.forEach(clearTimeout);timers=[];i=0;$('stamp').hidden=true;ask()};
+ask();
+</script>
+</body></html>

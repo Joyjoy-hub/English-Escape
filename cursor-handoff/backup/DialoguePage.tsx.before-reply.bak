@@ -1,0 +1,287 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
+
+import { SurvivalKitModal } from '../components/SurvivalKitModal'
+import { TalkHintModal } from '../components/TalkHintModal'
+import { day1Mission } from '../data/missions/day1'
+import { resolveMission } from '../data/missions/resolveMission'
+import { collectExitImageUrls } from '../lib/exitScene'
+import { preloadImages, runPageTransition } from '../store/pageTransitionStore'
+import { useGameStore, type SlotProgress } from '../store/gameStore'
+import type { ChoiceQuality, DialogueChoice, Mission } from '../types/mission'
+import '../components/CompositeExplore.css'
+import './DialoguePage.css'
+
+const RETRY_AWKWARD = 'Sorry, could you say that again?'
+const RETRY_WRONG_FIRST = 'Oh! Really? Please try again.'
+const RETRY_WRONG_AGAIN = 'Please try again.'
+const THANK_LINE = 'Great, thank you.'
+const WELCOME_LINE = 'Everything looks good. Welcome to New Zealand!'
+const CHOICE_POPUP_DELAY_MS = 800
+
+type FaceId = 'default' | 'confused' | 'great' | 'surprised'
+
+function speakEnglish(text: string) {
+  if (!('speechSynthesis' in window)) return
+  window.speechSynthesis.cancel()
+  const utterance = new SpeechSynthesisUtterance(text)
+  utterance.lang = 'en-NZ'
+  utterance.rate = 0.9
+  window.speechSynthesis.speak(utterance)
+}
+
+function computeTurnIndex(mission: Mission, slots: SlotProgress): number {
+  for (let i = 0; i < mission.dialogue.turns.length; i++) {
+    const good = mission.dialogue.turns[i].choices.find((c) => c.quality === 'good')
+    if (good && !slots[good.slot]) return i
+  }
+  return mission.dialogue.turns.length
+}
+
+function lookupChoice(turnChoices: DialogueChoice[] | undefined, choiceId: string): DialogueChoice | null {
+  if (!turnChoices) return null
+  return turnChoices.find((c) => c.id === choiceId) ?? null
+}
+
+export function DialoguePage() {
+  const storedMission = useGameStore((state) => state.mission)
+  const slots = useGameStore((state) => state.slots)
+  const fillSlot = useGameStore((state) => state.fillSlot)
+  const recordMistake = useGameStore((state) => state.recordMistake)
+  const goToStep = useGameStore((state) => state.goToStep)
+  const navigate = useNavigate()
+  const mission = !storedMission || storedMission.id === day1Mission.id ? day1Mission : storedMission
+  const dialogue = mission.dialogue
+
+  const initialTurn = computeTurnIndex(mission, slots)
+  const [turnIndex, setTurnIndex] = useState(initialTurn)
+  const [line, setLine] = useState(() =>
+    initialTurn >= dialogue.turns.length
+      ? WELCOME_LINE
+      : (dialogue.turns[initialTurn]?.npcText ?? ''),
+  )
+  const [face, setFace] = useState<FaceId>('default')
+  const [showStamp, setShowStamp] = useState(initialTurn >= dialogue.turns.length)
+  const [kitOpen, setKitOpen] = useState(false)
+  const [hintOpen, setHintOpen] = useState(false)
+  const [choicesOpen, setChoicesOpen] = useState(false)
+  const [shuffledChoices, setShuffledChoices] = useState<DialogueChoice[]>([])
+  const [disabledChoiceIds, setDisabledChoiceIds] = useState<Set<string>>(() => new Set())
+
+  const busyRef = useRef(false)
+  const advancedRef = useRef(false)
+  const timersRef = useRef<number[]>([])
+
+  const later = useCallback((fn: () => void, ms: number) => {
+    const id = window.setTimeout(fn, ms)
+    timersRef.current.push(id)
+    return id
+  }, [])
+
+  const clearLaterTimers = useCallback(() => {
+    timersRef.current.forEach((id) => window.clearTimeout(id))
+    timersRef.current = []
+  }, [])
+
+  useEffect(() => {
+    void preloadImages(['/images/airport-bg.jpg'])
+    return () => {
+      clearLaterTimers()
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel()
+    }
+  }, [clearLaterTimers])
+
+  useEffect(() => {
+    if (showStamp) return
+    const turn = dialogue.turns[turnIndex]
+    if (!turn) {
+      setShuffledChoices([])
+      setChoicesOpen(false)
+      return
+    }
+
+    busyRef.current = false
+    setDisabledChoiceIds(new Set())
+    setFace('default')
+    setLine(turn.npcText)
+    setShuffledChoices([...turn.choices].sort(() => Math.random() - 0.5))
+    setChoicesOpen(false)
+
+    const popupTimer = window.setTimeout(() => setChoicesOpen(true), CHOICE_POPUP_DELAY_MS)
+    return () => {
+      window.clearTimeout(popupTimer)
+    }
+  }, [turnIndex, showStamp, dialogue.turns])
+
+  const finishDialogue = useCallback(() => {
+    if (advancedRef.current) return
+    advancedRef.current = true
+    const resolved = resolveMission(mission)
+    const exitScene = resolved.exit.scene
+
+    void (async () => {
+      if (exitScene) {
+        await preloadImages(collectExitImageUrls(exitScene.backgroundImage, exitScene.objects))
+        await runPageTransition(() => {
+          goToStep('exit')
+          navigate('/exit')
+        })
+        return
+      }
+      await runPageTransition(() => {
+        goToStep('result')
+        navigate('/result')
+      })
+    })()
+  }, [goToStep, mission, navigate])
+
+  useEffect(() => {
+    if (!showStamp) return
+    const timer = window.setTimeout(finishDialogue, 1000)
+    return () => window.clearTimeout(timer)
+  }, [showStamp, finishDialogue])
+
+  function rejectChoice(choice: DialogueChoice, quality: ChoiceQuality) {
+    const alreadyMissedOnTurn = disabledChoiceIds.size > 0
+    let notice: string
+    let nextFace: FaceId = 'confused'
+    if (quality === 'awkward') {
+      notice = RETRY_AWKWARD
+    } else if (alreadyMissedOnTurn) {
+      notice = RETRY_WRONG_AGAIN
+    } else {
+      notice = RETRY_WRONG_FIRST
+      nextFace = 'surprised'
+    }
+    const question = dialogue.turns[turnIndex]?.npcText ?? ''
+    setLine(`${notice} ${question}`)
+    setFace(nextFace)
+    setDisabledChoiceIds((current) => {
+      const next = new Set(current)
+      next.add(choice.id)
+      return next
+    })
+    if (quality === 'awkward') {
+      recordMistake({ text: choice.text, naturalVersion: choice.naturalVersion })
+    }
+    busyRef.current = false
+  }
+
+  function selectChoice(choiceId: string) {
+    if (showStamp || busyRef.current) return
+    const turn = dialogue.turns[turnIndex]
+    const choice = lookupChoice(turn?.choices, choiceId)
+    if (!turn || !choice) return
+    if (disabledChoiceIds.has(choice.id)) return
+
+    if (import.meta.env.DEV) {
+      console.log('[DialoguePage] choice', { id: choice.id, quality: choice.quality })
+    }
+
+    busyRef.current = true
+
+    if (choice.quality !== 'good') {
+      rejectChoice(choice, choice.quality)
+      return
+    }
+
+    setFace('great')
+    setChoicesOpen(false)
+    fillSlot(choice.slot)
+
+    const nextTurn = dialogue.turns[turnIndex + 1]
+    if (!nextTurn) {
+      setLine(THANK_LINE)
+      later(() => setLine(WELCOME_LINE), 400)
+      later(() => setShowStamp(true), 700)
+      busyRef.current = false
+      return
+    }
+
+    setLine(THANK_LINE)
+    later(() => {
+      setTurnIndex((current) => current + 1)
+    }, 1200)
+  }
+
+  const checkLabels = useMemo(
+    () => dialogue.slots.map((slot) => `${slots[slot.id] ? '☑' : '☐'} ${slot.label}`),
+    [dialogue.slots, slots],
+  )
+
+  const currentTurn = dialogue.turns[turnIndex]
+  const listenTarget = dialogue.turns[Math.min(turnIndex, dialogue.turns.length - 1)]
+  const currentHint =
+    currentTurn?.hint ?? 'Listen to the officer’s question and choose a short, clear answer.'
+
+  return (
+    <main className="dialogue-page talk-stage">
+      <img className="talk-bg" src="/images/airport-bg.jpg" alt="" />
+      {(['default', 'confused', 'great', 'surprised'] as const).map((id) => (
+        <img
+          key={id}
+          className={`talk-face talk-face--${id}${face === id ? ' is-on' : ''}`}
+          src={`/images/james-${id === 'default' ? 'default' : id}.png`}
+          alt={id === 'default' ? dialogue.npcName : ''}
+          draggable={false}
+        />
+      ))}
+
+      <header className="explore-gallery-hud composite-hud talk-hud">
+        <button type="button" className="talk-chip talk-btn" onClick={() => setHintOpen(true)}>
+          Hint
+        </button>
+        <button type="button" className="talk-chip talk-btn talk-chip--right" onClick={() => setKitOpen(true)}>
+          Kit
+        </button>
+      </header>
+
+      {choicesOpen && currentTurn && !showStamp ? (
+        <div className="talk-choices" role="group" aria-label="Your answers">
+          {shuffledChoices.map((choice) => {
+            const rejected = disabledChoiceIds.has(choice.id)
+            return (
+              <button
+                key={choice.id}
+                type="button"
+                className={`talk-btn talk-choice-btn${rejected ? ' is-rejected' : ''}`}
+                onClick={() => selectChoice(choice.id)}
+                disabled={rejected}
+              >
+                {rejected ? <span className="talk-choice-x" aria-hidden="true">✗</span> : null}
+                <span>{choice.text}</span>
+              </button>
+            )
+          })}
+        </div>
+      ) : null}
+
+      <div className="talk-box">
+        <div className="talk-name">{dialogue.npcName}</div>
+        <div className="talk-line" aria-live="polite">
+          {line}
+        </div>
+      </div>
+
+      <div className="talk-bar">
+        <span className="talk-checks">{checkLabels.join('   ')}</span>
+        <button
+          type="button"
+          className="talk-listen talk-btn"
+          onClick={() => listenTarget && speakEnglish(listenTarget.npcText)}
+        >
+          ▶ Listen again
+        </button>
+      </div>
+
+      {showStamp ? (
+        <div className="talk-stamp" role="status">
+          APPROVED
+        </div>
+      ) : null}
+
+      <TalkHintModal isOpen={hintOpen} onClose={() => setHintOpen(false)} hint={currentHint} />
+      <SurvivalKitModal isOpen={kitOpen} onClose={() => setKitOpen(false)} />
+    </main>
+  )
+}

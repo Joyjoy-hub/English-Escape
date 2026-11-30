@@ -22,6 +22,27 @@
   background: var(--cream);
 }
 
+.hotspot-modal-panel.modal-pop-in {
+  animation: modal-pop-in 0.2s ease-out both;
+}
+
+@keyframes modal-pop-in {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hotspot-modal-panel.modal-pop-in {
+    animation: none;
+  }
+}
+
 .hotspot-modal-header {
   display: flex;
   align-items: center;

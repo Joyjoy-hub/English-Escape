@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router'
 
 import { getAppPortalRoot } from '../appPortal'
+import { CompositeExplore } from '../components/CompositeExplore'
+import { DrawerUnlockModal } from '../components/DrawerUnlockModal'
 import { ClueInventory } from '../components/ClueInventory'
 import { ExploreSettingsModal } from '../components/ExploreSettingsModal'
 import { DeparturePuzzleModal } from '../components/departure/DeparturePuzzleModal'
@@ -16,6 +18,7 @@ import { ReadModal } from '../components/ReadModal'
 import { SurvivalKitModal } from '../components/SurvivalKitModal'
 import { airportDepartureMission } from '../data/missions/airportDeparture'
 import { resolveMission } from '../data/missions/resolveMission'
+import { runPageTransition } from '../store/pageTransitionStore'
 import { useGameStore } from '../store/gameStore'
 import type { DeparturePuzzle } from '../types/departureMission'
 import type { Hotspot, Mission, SceneInteractable } from '../types/mission'
@@ -31,6 +34,11 @@ type ClueCard = {
 export function ExplorePage() {
   const storedMission = useGameStore((state) => state.mission)
   const currentMission = resolveMission(storedMission)
+  const exploreMode = currentMission.scene.exploreMode ?? 'panels'
+
+  if (exploreMode === 'composite' && currentMission.scene.composite) {
+    return <CompositeExplore mission={currentMission} />
+  }
 
   if (currentMission.scene.panels && currentMission.scene.panels.length > 0) {
     return <GalleryExplore mission={currentMission} />
@@ -126,11 +134,11 @@ function GalleryExplore({ mission }: GalleryExploreProps) {
     }
   }
 
-  function goToDialogue() {
-    goToStep('dialogue')
-    if (useGameStore.getState().step === 'dialogue') {
+  async function goToDialogue() {
+    await runPageTransition(() => {
+      goToStep('dialogue')
       navigate('/dialogue')
-    }
+    })
   }
 
   function showSearchHint() {
@@ -199,15 +207,6 @@ function GalleryExplore({ mission }: GalleryExploreProps) {
           </div>
         </header>
 
-        {drawerOpen ? (
-          <section className="explore-call explore-call--gallery" aria-live="polite">
-            <p>서랍이 열렸어요. 심사관이 부르고 있어요!</p>
-            <button type="button" onClick={goToDialogue}>
-              대화하러 가기
-            </button>
-          </section>
-        ) : null}
-
         <ClueInventory clues={clues} slots={clueSlots} />
       </div>
       <SurvivalKitModal isOpen={kitOpen} onClose={() => setKitOpen(false)} />
@@ -229,12 +228,24 @@ function GalleryExplore({ mission }: GalleryExploreProps) {
         onClose={() => setActiveHotspot(null)}
         onCollect={collectClue}
       />
-      <LockModal
-        hotspot={activeHotspot?.type === 'lock' ? activeHotspot : null}
-        clues={clues}
-        onClose={() => setActiveHotspot(null)}
-        onUnlock={unlockLock}
-      />
+      {activeHotspot?.type === 'lock' && activeHotspot.id === 'drawer' ? (
+        <DrawerUnlockModal
+          key={`drawer-modal-${activeHotspot.id}`}
+          hotspot={activeHotspot}
+          clues={clues}
+          alreadyUnlocked={drawerOpen}
+          onClose={() => setActiveHotspot(null)}
+          onUnlock={unlockLock}
+          onGoToDialogue={goToDialogue}
+        />
+      ) : (
+        <LockModal
+          hotspot={activeHotspot?.type === 'lock' ? activeHotspot : null}
+          clues={clues}
+          onClose={() => setActiveHotspot(null)}
+          onUnlock={unlockLock}
+        />
+      )}
       <ExploreInfoModal info={infoModal} onClose={() => setInfoModal(null)} />
     </div>
   )

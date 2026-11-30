@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 import { useGameStore } from '../store/gameStore'
+import { usePageTransitionStore } from '../store/pageTransitionStore'
 import type { GameStep } from '../store/gameStore'
 
 export const stepPath: Record<GameStep, string> = {
@@ -10,11 +11,11 @@ export const stepPath: Record<GameStep, string> = {
   learn: '/learn',
   explore: '/explore',
   dialogue: '/dialogue',
-  exit: '/dialogue',
+  exit: '/exit',
   result: '/result',
 }
 
-const guardedPaths = new Set(['/learn', '/explore', '/dialogue', '/result'])
+const guardedPaths = new Set(['/learn', '/explore', '/dialogue', '/exit', '/result'])
 
 type StepGuardProps = {
   children: ReactNode
@@ -22,6 +23,7 @@ type StepGuardProps = {
 
 export function StepGuard({ children }: StepGuardProps) {
   const step = useGameStore((state) => state.step)
+  const guardSuspended = usePageTransitionStore((state) => state.guardSuspended)
   const location = useLocation()
   const navigate = useNavigate()
   const [hydrated, setHydrated] = useState(() => useGameStore.persist.hasHydrated())
@@ -36,11 +38,12 @@ export function StepGuard({ children }: StepGuardProps) {
 
   useEffect(() => {
     if (!hydrated || !guardedPaths.has(location.pathname)) return
+    if (guardSuspended) return
     const target = stepPath[step]
     if (location.pathname !== target) {
       navigate(target, { replace: true })
     }
-  }, [hydrated, location.pathname, navigate, step])
+  }, [guardSuspended, hydrated, location.pathname, navigate, step])
 
   return children
 }

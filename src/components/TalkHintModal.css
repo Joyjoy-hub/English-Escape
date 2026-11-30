@@ -1,0 +1,35 @@
+.talk-hint-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(8, 5, 3, 0.72);
+}
+
+.talk-hint-panel {
+  width: min(100%, 420px);
+  padding: 20px 22px 18px;
+  color: #fbf1dc;
+  background: #2a1d14;
+  border: 2px solid #c9a15c;
+  border-radius: 14px;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.talk-hint-title {
+  margin: 0 0 10px;
+  color: #f0cf8e;
+  font-size: 22px;
+}
+
+.talk-hint-body {
+  margin: 0 0 16px;
+  line-height: 1.55;
+  font-size: 17px;
+}
+
+.talk-hint-close {
+  width: 100%;
+}

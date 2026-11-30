@@ -1,192 +1,312 @@
-import { useEffect, useRef, useState } from 'react'
-import type { AnimationEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
-import { ChoiceInput } from '../components/ChoiceInput'
-import { HomeButton } from '../components/HomeButton'
 import { SurvivalKitModal } from '../components/SurvivalKitModal'
+import { TalkHintModal } from '../components/TalkHintModal'
+import { LOBBY_BIRD_DONE, lobbyScene } from '../data/lobbyKiwiPuzzle'
 import { day1Mission } from '../data/missions/day1'
-import { useGameStore } from '../store/gameStore'
-import type { DialogueChoice } from '../types/mission'
+import { LIAM_DONE, wayfinding } from '../data/wayfindingMission'
+import { resolveMission } from '../data/missions/resolveMission'
+import { collectExitImageUrls } from '../lib/exitScene'
+import { preloadImages, runPageTransition } from '../store/pageTransitionStore'
+import { useGameStore, type SlotProgress } from '../store/gameStore'
+import type { ChoiceQuality, DialogueChoice, Mission } from '../types/mission'
+import '../components/CompositeExplore.css'
 import './DialoguePage.css'
 
-const RETRY_LINE = 'Sorry, could you say that again?'
+const RETRY_AWKWARD = 'Sorry, could you say that again?'
+const RETRY_WRONG_FIRST = 'Oh! Really? Please try again.'
+const RETRY_WRONG_AGAIN = 'Please try again.'
+const THANK_LINE = 'Great, thank you.'
+const WELCOME_LINE = 'Everything looks good. Welcome to New Zealand!'
+const CHOICE_POPUP_DELAY_MS = 800
+const REPLY_HOLD_MS = 2400
+const STAMP_HOLD_MS = 2000
 
-type ChatMessage = {
-  id: string
-  speaker: 'npc' | 'user'
-  text: string
-}
+type FaceId = 'default' | 'confused' | 'great' | 'surprised'
 
 function speakEnglish(text: string) {
   if (!('speechSynthesis' in window)) return
   window.speechSynthesis.cancel()
   const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = 'en-US'
+  utterance.lang = 'en-NZ'
+  utterance.rate = 0.9
   window.speechSynthesis.speak(utterance)
+}
+
+function computeTurnIndex(mission: Mission, slots: SlotProgress): number {
+  for (let i = 0; i < mission.dialogue.turns.length; i++) {
+    const good = mission.dialogue.turns[i].choices.find((c) => c.quality === 'good')
+    if (good && !slots[good.slot]) return i
+  }
+  return mission.dialogue.turns.length
+}
+
+function lookupChoice(turnChoices: DialogueChoice[] | undefined, choiceId: string): DialogueChoice | null {
+  if (!turnChoices) return null
+  return turnChoices.find((c) => c.id === choiceId) ?? null
 }
 
 export function DialoguePage() {
   const storedMission = useGameStore((state) => state.mission)
   const slots = useGameStore((state) => state.slots)
-  const step = useGameStore((state) => state.step)
   const fillSlot = useGameStore((state) => state.fillSlot)
   const recordMistake = useGameStore((state) => state.recordMistake)
   const goToStep = useGameStore((state) => state.goToStep)
   const navigate = useNavigate()
   const mission = !storedMission || storedMission.id === day1Mission.id ? day1Mission : storedMission
   const dialogue = mission.dialogue
-  const [turnIndex, setTurnIndex] = useState(0)
-  const [showStamp, setShowStamp] = useState(false)
+
+  const initialTurn = computeTurnIndex(mission, slots)
+  const [turnIndex, setTurnIndex] = useState(initialTurn)
+  const [line, setLine] = useState(() =>
+    initialTurn >= dialogue.turns.length
+      ? WELCOME_LINE
+      : (dialogue.turns[initialTurn]?.npcText ?? ''),
+  )
+  const [face, setFace] = useState<FaceId>('default')
+  const [showStamp, setShowStamp] = useState(initialTurn >= dialogue.turns.length)
   const [kitOpen, setKitOpen] = useState(false)
-  const [messages, setMessages] = useState<ChatMessage[]>(() => {
-    const first = dialogue.turns[0]
-    return first ? [{ id: `${first.id}-npc`, speaker: 'npc', text: first.npcText }] : []
-  })
-  const messageId = useRef(0)
-  const advanced = useRef(false)
-  const chatEndRef = useRef<HTMLLIElement>(null)
+  const [hintOpen, setHintOpen] = useState(false)
+  const [choicesOpen, setChoicesOpen] = useState(false)
+  const [shuffledChoices, setShuffledChoices] = useState<DialogueChoice[]>([])
+  const [disabledChoiceIds, setDisabledChoiceIds] = useState<Set<string>>(() => new Set())
 
-  useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ block: 'end' })
-  }, [messages, showStamp])
+  const busyRef = useRef(false)
+  const advancedRef = useRef(false)
+  const timersRef = useRef<number[]>([])
 
-  useEffect(() => {
-    return () => {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel()
-    }
+  const later = useCallback((fn: () => void, ms: number) => {
+    const id = window.setTimeout(fn, ms)
+    timersRef.current.push(id)
+    return id
   }, [])
 
-  function nextId(prefix: string) {
-    messageId.current += 1
-    return `${prefix}-${messageId.current}`
-  }
+  const clearLaterTimers = useCallback(() => {
+    timersRef.current.forEach((id) => window.clearTimeout(id))
+    timersRef.current = []
+  }, [])
 
-  function finishDialogue() {
-    if (advanced.current) return
-    advanced.current = true
-    goToStep('exit')
-  }
+  useEffect(() => {
+    void preloadImages(['/images/airport-bg.jpg'])
+    return () => {
+      clearLaterTimers()
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel()
+    }
+  }, [clearLaterTimers])
+
+  useEffect(() => {
+    if (showStamp) return
+    const turn = dialogue.turns[turnIndex]
+    if (!turn) {
+      setShuffledChoices([])
+      setChoicesOpen(false)
+      return
+    }
+
+    busyRef.current = false
+    setDisabledChoiceIds(new Set())
+    setFace('default')
+    setLine(turn.npcText)
+    setShuffledChoices([...turn.choices].sort(() => Math.random() - 0.5))
+    setChoicesOpen(false)
+
+    const popupTimer = window.setTimeout(() => setChoicesOpen(true), CHOICE_POPUP_DELAY_MS)
+    return () => {
+      window.clearTimeout(popupTimer)
+    }
+  }, [turnIndex, showStamp, dialogue.turns])
+
+  const finishDialogue = useCallback(() => {
+    if (advancedRef.current) return
+    advancedRef.current = true
+    const resolved = resolveMission(mission)
+    const exitScene = resolved.exit.scene
+
+    void (async () => {
+      // 입국심사 대화 다음은 공항 로비 알파벳 퍼즐입니다.
+      const lobbyDone = useGameStore.getState().unlockedLockIds.includes(LOBBY_BIRD_DONE)
+      if (mission.id === day1Mission.id && useGameStore.getState().unlockedLockIds.includes(LIAM_DONE)) {
+        await preloadImages(Object.values(wayfinding.backgrounds))
+        await runPageTransition(() => {
+          navigate('/way')
+        })
+        return
+      }
+      if (mission.id === day1Mission.id && lobbyDone) {
+        await runPageTransition(() => {
+          navigate('/liam')
+        })
+        return
+      }
+      if (mission.id === day1Mission.id) {
+        await preloadImages([lobbyScene.background])
+        await runPageTransition(() => {
+          navigate('/lobby')
+        })
+        return
+      }
+      if (exitScene) {
+        await preloadImages(collectExitImageUrls(exitScene.backgroundImage, exitScene.objects))
+        await runPageTransition(() => {
+          goToStep('exit')
+          navigate('/exit')
+        })
+        return
+      }
+      await runPageTransition(() => {
+        goToStep('result')
+        navigate('/result')
+      })
+    })()
+  }, [goToStep, mission, navigate])
 
   useEffect(() => {
     if (!showStamp) return
-    const timer = window.setTimeout(finishDialogue, 1000)
+    const timer = window.setTimeout(finishDialogue, STAMP_HOLD_MS)
     return () => window.clearTimeout(timer)
-  }, [showStamp])
+  }, [showStamp, finishDialogue])
 
-  useEffect(() => {
-    if (step !== 'exit') return
-    const timer = window.setTimeout(() => {
-      goToStep('result')
-      navigate('/result')
-    }, 1400)
-    return () => window.clearTimeout(timer)
-  }, [goToStep, navigate, step])
-
-  function selectChoice(choice: DialogueChoice) {
-    if (showStamp) return
-    const turn = dialogue.turns[turnIndex]
-    if (!turn) return
-
-    const userMessage: ChatMessage = { id: nextId('user'), speaker: 'user', text: choice.text }
-
-    if (choice.quality === 'wrong') {
-      setMessages((current) => [
-        ...current,
-        userMessage,
-        { id: nextId('npc'), speaker: 'npc', text: RETRY_LINE },
-        { id: nextId('npc'), speaker: 'npc', text: turn.npcText },
-      ])
-      return
+  function rejectChoice(choice: DialogueChoice, quality: ChoiceQuality) {
+    const alreadyMissedOnTurn = disabledChoiceIds.size > 0
+    let notice: string
+    let nextFace: FaceId = 'confused'
+    if (quality === 'awkward') {
+      notice = RETRY_AWKWARD
+    } else if (alreadyMissedOnTurn) {
+      notice = RETRY_WRONG_AGAIN
+    } else {
+      notice = RETRY_WRONG_FIRST
+      nextFace = 'surprised'
     }
-
-    if (choice.quality === 'awkward') {
+    const question = dialogue.turns[turnIndex]?.npcText ?? ''
+    setLine(`${notice} ${question}`)
+    setFace(nextFace)
+    setDisabledChoiceIds((current) => {
+      const next = new Set(current)
+      next.add(choice.id)
+      return next
+    })
+    if (quality === 'awkward') {
       recordMistake({ text: choice.text, naturalVersion: choice.naturalVersion })
     }
-    fillSlot(choice.slot)
+    busyRef.current = false
+  }
 
-    const nextTurn = dialogue.turns[turnIndex + 1]
-    if (!nextTurn) {
-      setMessages((current) => [...current, userMessage])
-      setShowStamp(true)
+  function selectChoice(choiceId: string) {
+    if (showStamp || busyRef.current) return
+    const turn = dialogue.turns[turnIndex]
+    const choice = lookupChoice(turn?.choices, choiceId)
+    if (!turn || !choice) return
+    if (disabledChoiceIds.has(choice.id)) return
+
+    if (import.meta.env.DEV) {
+      console.log('[DialoguePage] choice', { id: choice.id, quality: choice.quality })
+    }
+
+    busyRef.current = true
+
+    if (choice.quality !== 'good') {
+      rejectChoice(choice, choice.quality)
       return
     }
 
-    setTurnIndex((current) => current + 1)
-    setMessages((current) => [
-      ...current,
-      userMessage,
-      { id: nextId('npc'), speaker: 'npc', text: nextTurn.npcText },
-    ])
+    setFace('great')
+    setChoicesOpen(false)
+    fillSlot(choice.slot)
+
+    setLine(turn.reply ?? THANK_LINE)
+
+    if (!dialogue.turns[turnIndex + 1]) {
+      later(() => {
+        setLine(WELCOME_LINE)
+        setShowStamp(true)
+      }, REPLY_HOLD_MS)
+      return
+    }
+
+    later(() => {
+      setTurnIndex((current) => current + 1)
+    }, REPLY_HOLD_MS)
   }
+
+  const checkLabels = useMemo(
+    () => dialogue.slots.map((slot) => `${slots[slot.id] ? '☑' : '☐'} ${slot.label}`),
+    [dialogue.slots, slots],
+  )
 
   const currentTurn = dialogue.turns[turnIndex]
-
-  function onStampAnimationEnd(event: AnimationEvent<HTMLDivElement>) {
-    if (event.animationName !== 'dialogue-stamp-in') return
-    finishDialogue()
-  }
+  const listenTarget = dialogue.turns[Math.min(turnIndex, dialogue.turns.length - 1)]
+  const currentHint =
+    currentTurn?.hint ?? 'Listen to the officer’s question and choose a short, clear answer.'
 
   return (
-    <main className="dialogue-page">
-      <header className="dialogue-header">
-        <HomeButton />
-        <div className="dialogue-heading">
-          <p className="page-kicker">English Escape</p>
-          <h1>{dialogue.npcName}</h1>
-          <p className="dialogue-goal">{dialogue.goal}</p>
-        </div>
-        <button type="button" className="dialogue-kit" onClick={() => setKitOpen(true)}>
-          Survival Kit 수첩
+    <main className="dialogue-page talk-stage">
+      <img className="talk-bg" src="/images/airport-bg.jpg" alt="" />
+      {(['default', 'confused', 'great', 'surprised'] as const).map((id) => (
+        <img
+          key={id}
+          className={`talk-face talk-face--${id}${face === id ? ' is-on' : ''}`}
+          src={`/images/james-${id === 'default' ? 'default' : id}.png`}
+          alt={id === 'default' ? dialogue.npcName : ''}
+          draggable={false}
+        />
+      ))}
+
+      <header className="explore-gallery-hud composite-hud talk-hud">
+        <button type="button" className="talk-chip talk-btn" onClick={() => setHintOpen(true)}>
+          Hint
+        </button>
+        <button type="button" className="talk-chip talk-btn talk-chip--right" onClick={() => setKitOpen(true)}>
+          Kit
         </button>
       </header>
-      <ul className="dialogue-goals" aria-label="대화 목표">
-        {dialogue.slots.map((slot) => {
-          const done = slots[slot.id]
-          return (
-            <li key={slot.id} className={done ? 'is-done' : undefined}>
-              <span aria-hidden="true">{done ? '✓' : '○'}</span>
-              {slot.label}
-            </li>
-          )
-        })}
-      </ul>
-      {messages.length === 0 ? (
-        <p className="dialogue-empty">이번 미션의 대화가 없습니다.</p>
-      ) : (
-        <ol className="dialogue-chat" aria-label="대화">
-          {messages.map((message) => (
-            <li
-              key={message.id}
-              className={message.speaker === 'npc' ? 'dialogue-bubble is-npc' : 'dialogue-bubble is-user'}
-            >
-              {message.speaker === 'npc' ? <span className="dialogue-speaker">{dialogue.npcName}</span> : null}
-              <p>{message.text}</p>
-              {message.speaker === 'npc' ? (
-                <button type="button" className="dialogue-speak" onClick={() => speakEnglish(message.text)}>
-                  발음 듣기
-                </button>
-              ) : null}
-            </li>
-          ))}
-          <li ref={chatEndRef} />
-        </ol>
-      )}
-      {currentTurn && !showStamp ? (
-        <div className="dialogue-composer">
-          <ChoiceInput choices={currentTurn.choices} onSelect={selectChoice} />
+
+      {choicesOpen && currentTurn && !showStamp ? (
+        <div className="talk-choices" role="group" aria-label="Your answers">
+          {shuffledChoices.map((choice) => {
+            const rejected = disabledChoiceIds.has(choice.id)
+            return (
+              <button
+                key={choice.id}
+                type="button"
+                className={`talk-btn talk-choice-btn${rejected ? ' is-rejected' : ''}`}
+                onClick={() => selectChoice(choice.id)}
+                disabled={rejected}
+              >
+                {rejected ? <span className="talk-choice-x" aria-hidden="true">✗</span> : null}
+                <span>{choice.text}</span>
+              </button>
+            )
+          })}
         </div>
       ) : null}
-      {showStamp && step !== 'exit' ? (
-        <div className="dialogue-stamp" role="status" onAnimationEnd={onStampAnimationEnd}>
-          통과
+
+      <div className="talk-box">
+        <div className="talk-name">{dialogue.npcName}</div>
+        <div className="talk-line" aria-live="polite">
+          {line}
+        </div>
+      </div>
+
+      <div className="talk-bar">
+        <span className="talk-checks">{checkLabels.join('   ')}</span>
+        <button
+          type="button"
+          className="talk-listen talk-btn"
+          onClick={() => listenTarget && speakEnglish(listenTarget.npcText)}
+        >
+          ▶ Listen again
+        </button>
+      </div>
+
+      {showStamp ? (
+        <div className="talk-stamp" role="status">
+          APPROVED
         </div>
       ) : null}
-      {step === 'exit' ? (
-        <div className="dialogue-exit" role="status">
-          <p>탈출 성공!</p>
-        </div>
-      ) : null}
+
+      <TalkHintModal isOpen={hintOpen} onClose={() => setHintOpen(false)} hint={currentHint} />
       <SurvivalKitModal isOpen={kitOpen} onClose={() => setKitOpen(false)} />
     </main>
   )
