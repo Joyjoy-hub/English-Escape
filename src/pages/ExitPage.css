@@ -123,3 +123,125 @@
   border-radius: 0;
   box-shadow: none;
 }
+
+/* 탈출 성공 팝업. 1280×720 기준 1cqw = 12.8px */
+.escape-done {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(30, 14, 12, 0.62);
+}
+
+.escape-done-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  width: 56cqw;
+  padding: 2.4cqw 3cqw;
+  border: 0.23cqw solid #c9a15a;
+  border-radius: 1.8cqw;
+  background: #f7ecd2;
+  box-shadow: 0 1.4cqw 3.1cqw rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+.escape-done-card h2,
+.escape-done-card p {
+  margin: 0;
+}
+
+.escape-done-card .escape-done-kicker {
+  color: #7a2f23;
+  font-family: Cinzel, 'Times New Roman', serif;
+  font-size: 1.4cqw;
+  font-weight: 700;
+  letter-spacing: 0.35cqw;
+}
+
+.escape-done-card h2 {
+  margin-top: 0.7cqw;
+  color: #2b1b0c;
+  font-family: 'Noto Serif KR', serif;
+  font-size: 3.3cqw;
+  line-height: 1.25;
+}
+
+.escape-done-card .escape-done-ko {
+  margin-top: 0.4cqw;
+  color: #6a5236;
+  font-size: 1.35cqw;
+}
+
+.escape-done-stamp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 9cqw;
+  height: 9cqw;
+  margin: 1.4cqw 0;
+  border: 0.47cqw double #2f5d3a;
+  border-radius: 50%;
+  color: #2f5d3a;
+  line-height: 1;
+  transform: rotate(-8deg);
+}
+
+.escape-done-stamp span {
+  font-size: 1.3cqw;
+  font-weight: 700;
+  letter-spacing: 0.3cqw;
+}
+
+.escape-done-stamp b {
+  margin-top: 0.3cqw;
+  font-size: 4cqw;
+}
+
+.escape-done-lines {
+  width: 100%;
+  padding: 1.1cqw 0;
+  border-top: 0.16cqw dashed #b98b4d;
+  border-bottom: 0.16cqw dashed #b98b4d;
+}
+
+.escape-done-card .escape-done-lines p {
+  color: #2b1b0c;
+  font-size: 2cqw;
+  font-weight: 700;
+}
+
+.escape-done-lines small {
+  display: block;
+  margin-top: 0.4cqw;
+  color: #6a5236;
+  font-size: 1.25cqw;
+}
+
+.escape-done-card .escape-done-welcome {
+  margin-top: 1.2cqw;
+  color: #7a2f23;
+  font-family: 'Noto Serif KR', serif;
+  font-size: 2.35cqw;
+  font-weight: 700;
+}
+
+.escape-done-button {
+  min-width: 20cqw;
+  margin-top: 1.5cqw;
+  padding: 1cqw 2cqw;
+  border: 0;
+  border-radius: 0.9cqw;
+  background: linear-gradient(180deg, #8c3a2b, #682319);
+  color: #fff2d8;
+  font: inherit;
+  font-size: 1.6cqw;
+  font-weight: 700;
+  cursor: pointer;
+}
+

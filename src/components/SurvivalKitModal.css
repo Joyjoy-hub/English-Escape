@@ -327,3 +327,20 @@
   font-size: 2cqw;
   line-height: 1;
 }
+
+.kit-passport .kit-tips {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2cqw;
+  margin: 1.4cqw 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kit-tips li {
+  padding: 1.2cqw 1.6cqw;
+  border: 0.16cqw dashed #b98b4d;
+  border-radius: 0.94cqw;
+  background: #fffaf0;
+}
+

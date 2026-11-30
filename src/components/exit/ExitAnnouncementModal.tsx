@@ -10,9 +10,11 @@ type ExitAnnouncementModalProps = {
   scene: ExitScene
   isOpen: boolean
   onClose: () => void
+  /** 방송을 들었거나 글로 확인했을 때 알려 줍니다. */
+  onHeard: () => void
 }
 
-export function ExitAnnouncementModal({ scene, isOpen, onClose }: ExitAnnouncementModalProps) {
+export function ExitAnnouncementModal({ scene, isOpen, onClose, onHeard }: ExitAnnouncementModalProps) {
   const [scriptVisible, setScriptVisible] = useState(false)
 
   useEffect(() => {
@@ -26,6 +28,7 @@ export function ExitAnnouncementModal({ scene, isOpen, onClose }: ExitAnnounceme
   if (!isOpen) return null
 
   function play() {
+    onHeard()
     // 소리를 낼 수 없으면 글로 보여 줍니다.
     void speak('announcer', scene.announcement.text).then((result) => {
       if (result === 'failed' || result === 'muted') setScriptVisible(true)
@@ -51,7 +54,14 @@ export function ExitAnnouncementModal({ scene, isOpen, onClose }: ExitAnnounceme
           <button type="button" className="hotspot-modal-action" onClick={play}>
             ▶ Listen
           </button>
-          <button type="button" className="hotspot-modal-action" onClick={() => setScriptVisible(true)}>
+          <button
+            type="button"
+            className="hotspot-modal-action"
+            onClick={() => {
+              setScriptVisible(true)
+              onHeard()
+            }}
+          >
             Show text
           </button>
           {scriptVisible ? (

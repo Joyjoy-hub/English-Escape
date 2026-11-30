@@ -17,11 +17,14 @@ import { preloadImages, runPageTransition } from '../store/pageTransitionStore'
 import { useGameStore } from '../store/gameStore'
 import type { ExitSceneObject } from '../types/mission'
 import '../components/CompositeExplore.css'
-import '../components/hotspot-modal.css'
 import './ExitPage.css'
 
 const DOOR_OPEN_MS = 1000
 const ZOOM_MS = 800
+
+// 안내방송을 듣고 키패드에 번호를 눌러야만 문이 열립니다.
+const LISTEN_FIRST = 'Listen to the announcement first. Tap the EXIT sign!'
+const USE_KEYPAD = 'The doors are locked. Enter your door number on the keypad.'
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -45,6 +48,7 @@ export function ExitPage() {
   const [kitOpen, setKitOpen] = useState(false)
   const [announceOpen, setAnnounceOpen] = useState(false)
   const [keypadOpen, setKeypadOpen] = useState(false)
+  const [heard, setHeard] = useState(false)
   const [doorOpen, setDoorOpen] = useState(false)
   const [hintSign, setHintSign] = useState(false)
   const [status, setStatus] = useState('')
@@ -128,11 +132,9 @@ export function ExitPage() {
       setStatus(exitScene.copy.success)
       return
     }
-    if (door.number === exitScene.correctDoor) {
-      void finishSuccess()
-      return
-    }
-    setStatus(exitScene.copy.lockedDoor)
+    // 어느 문을 눌러도 같은 안내를 보여 정답이 드러나지 않게 합니다.
+    setStatus(heard ? USE_KEYPAD : LISTEN_FIRST)
+    if (!heard) setHintSign(true)
   }
 
   function handleHint() {
@@ -146,6 +148,11 @@ export function ExitPage() {
     if (finishing) return
     if (doorOpen) {
       setStatus(exitScene.copy.alreadyOpen ?? exitScene.copy.success)
+      return
+    }
+    if (!heard) {
+      setStatus(LISTEN_FIRST)
+      setHintSign(true)
       return
     }
     setKeypadOpen(true)
@@ -214,7 +221,15 @@ export function ExitPage() {
         </div>
       </div>
 
-      <ExitAnnouncementModal scene={exitScene} isOpen={announceOpen} onClose={() => setAnnounceOpen(false)} />
+      <ExitAnnouncementModal
+        scene={exitScene}
+        isOpen={announceOpen}
+        onHeard={() => {
+          setHeard(true)
+          setStatus(USE_KEYPAD)
+        }}
+        onClose={() => setAnnounceOpen(false)}
+      />
       <ExitKeypadModal
         scene={exitScene}
         isOpen={keypadOpen}
@@ -224,26 +239,23 @@ export function ExitPage() {
       />
       {celebrate
         ? createPortal(
-            <div className="hotspot-modal-backdrop">
-              <div
-                className="hotspot-modal-panel modal-pop-in"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="escape-title"
-              >
-                <header className="hotspot-modal-header">
-                  <h2 id="escape-title">Congratulations!</h2>
-                </header>
-                <div className="hotspot-modal-body">
-                  <p className="hotspot-modal-question">🎉 You escaped the airport!</p>
-                  <p className="hotspot-modal-passage">
-                    You chose Exit {exitScene.correctDoor}. Your host family is waiting for you. Welcome to New
-                    Zealand!
-                  </p>
-                  <button type="button" className="hotspot-modal-action" onClick={() => void goToResult()}>
-                    Continue →
-                  </button>
+            <div className="escape-done">
+              <div className="escape-done-card" role="dialog" aria-modal="true" aria-labelledby="escape-title">
+                <p className="escape-done-kicker">CONGRATULATIONS!</p>
+                <h2 id="escape-title">You escaped the airport!</h2>
+                <p className="escape-done-ko">공항 탈출에 성공했어요!</p>
+                <div className="escape-done-stamp">
+                  <span>EXIT</span>
+                  <b>{exitScene.correctDoor}</b>
                 </div>
+                <div className="escape-done-lines">
+                  <p>Your host family is waiting for you.</p>
+                  <small>홈스테이 가족이 기다리고 있어요.</small>
+                </div>
+                <p className="escape-done-welcome">Welcome to New Zealand!</p>
+                <button type="button" className="escape-done-button" onClick={() => void goToResult()}>
+                  Continue →
+                </button>
               </div>
             </div>,
             getAppPortalRoot(),

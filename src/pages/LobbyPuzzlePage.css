@@ -144,6 +144,21 @@
   font-size: 1.4cqw;
 }
 
+/* 설정 맨 위의 Survival Kit 바로가기 */
+.lobby-settings .lobby-settings-kit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1cqw 1.2cqw;
+  border: 0.18cqw solid #c9a15c;
+  border-radius: 0.9cqw;
+  background: linear-gradient(180deg, #8c3a2b, #682319);
+  color: #fff2d8;
+  font: inherit;
+  font-size: 1.5cqw;
+  cursor: pointer;
+}
+
 .lobby-settings label {
   display: flex;
   justify-content: space-between;
