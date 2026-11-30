@@ -69,6 +69,13 @@ export function ExploreSettingsModal({ isOpen, onClose, onOpenSurvivalKit }: Exp
         </header>
 
         <div className="explore-settings-body">
+          {onOpenSurvivalKit ? (
+            <button type="button" className="explore-settings-kit" onClick={onOpenSurvivalKit}>
+              <strong>Survival Kit</strong>
+              <small>여행 영어 수첩 열기</small>
+              <span aria-hidden="true">→</span>
+            </button>
+          ) : null}
           <ToggleRow
             id="setting-sound"
             label="효과음"
@@ -100,11 +107,6 @@ export function ExploreSettingsModal({ isOpen, onClose, onOpenSurvivalKit }: Exp
         </div>
 
         <footer className="explore-settings-footer">
-          {onOpenSurvivalKit ? (
-            <button type="button" className="explore-settings-kit" onClick={onOpenSurvivalKit}>
-              Survival Kit 수첩 열기
-            </button>
-          ) : null}
           <button type="button" className="explore-settings-reset" onClick={resetSettings}>
             설정 초기화
           </button>

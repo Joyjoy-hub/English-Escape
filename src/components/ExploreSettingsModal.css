@@ -136,17 +136,6 @@
   padding: 8px 18px 16px;
 }
 
-.explore-settings-kit {
-  width: 100%;
-  min-height: 44px;
-  border: 1px solid rgba(192, 137, 56, 0.45);
-  border-radius: 12px;
-  background: linear-gradient(180deg, #fff8ea 0%, #f4e6c8 100%);
-  color: var(--ink);
-  font-weight: 700;
-  cursor: pointer;
-}
-
 .explore-settings-reset {
   width: 100%;
   min-height: 44px;
@@ -161,4 +150,45 @@
 .explore-settings-reset:hover {
   border-color: rgba(192, 137, 56, 0.45);
   color: var(--ink);
+}
+
+/* 설정 맨 위의 Survival Kit 바로가기: 다른 항목과 구분되는 버건디색 */
+.explore-settings-kit {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  flex-shrink: 0;
+  column-gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 10px 16px;
+  border: 2px solid #c9a15a;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #8c3a2b, #682319);
+  color: #fff2d8;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.explore-settings-kit strong {
+  font-family: Cinzel, 'Times New Roman', serif;
+  font-size: 17px;
+  letter-spacing: 0.06em;
+}
+
+.explore-settings-kit small {
+  grid-column: 1;
+  color: #f4dca8;
+  font-size: 12px;
+}
+
+.explore-settings-kit span {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: 20px;
+}
+
+.explore-settings-kit:hover {
+  filter: brightness(1.12);
 }

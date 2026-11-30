@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { getAppPortalRoot } from '../appPortal'
-
-import { useGameStore } from '../store/gameStore'
-import { ExpressionCard } from './ExpressionCard'
+import { learnNotes } from '../data/learnNotes'
 import { speak, stopSpeaking } from '../lib/tts/ttsClient'
+import { useGameStore } from '../store/gameStore'
 import './SurvivalKitModal.css'
 
 type SurvivalKitModalProps = {
@@ -13,35 +12,49 @@ type SurvivalKitModalProps = {
   onClose: () => void
 }
 
-type SurvivalKitTab = 'expressions' | 'vocabulary' | 'memo'
+type SurvivalKitTab = 'phrases' | 'words' | 'memo'
 
-const TAB_COPY: Record<
-  SurvivalKitTab,
-  { label: string; icon: string; title: string; intro: string }
-> = {
-  expressions: {
-    label: '핵심 표현',
-    icon: '💬',
-    title: '핵심 표현',
-    intro: '입국 심사에서 자주 사용하는 유용한 표현이에요.',
-  },
-  vocabulary: {
-    label: '필수 어휘',
-    icon: '📖',
-    title: '필수 어휘',
-    intro: '이번 미션에서 꼭 알아두면 좋은 단어예요.',
-  },
-  memo: {
-    label: '메모',
-    icon: '📋',
-    title: '메모',
-    intro: '미션 목표와 상황을 짧게 정리해 두었어요.',
-  },
+const TABS: { id: SurvivalKitTab; label: string }[] = [
+  { id: 'phrases', label: 'Phrases' },
+  { id: 'words', label: 'Words' },
+  { id: 'memo', label: 'Memo' },
+]
+
+/** 단어 탭 왼쪽 페이지(심사대에서)에 놓을 단어. 나머지는 오른쪽 페이지에 놓입니다. */
+const DESK_WORDS = ['passport', 'officer', 'form', 'desk', 'arrival']
+
+const IMMIGRATION_STEPS = [
+  { en: 'Find three clues', ko: '안내판 · 입국신고서 · 안내방송' },
+  { en: 'Open the drawer', ko: '잠긴 서랍에서 여권 찾기' },
+  { en: 'Talk to the officer', ko: '방문 목적 · 체류 기간 · 숙소 말하기' },
+]
+
+const CODE_PARTS = [
+  { en: 'Desk no.', ko: '데스크 번호' },
+  { en: 'Months', ko: '체류 개월 수' },
+  { en: 'Group no.', ko: '그룹 번호' },
+]
+
+function SpeakerIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11" />
+    </svg>
+  )
+}
+
+function PageHead({ title, sub }: { title: string; sub: string }) {
+  return (
+    <div className="kit-page-head">
+      <h2>{title}</h2>
+      <span>{sub}</span>
+    </div>
+  )
 }
 
 export function SurvivalKitModal({ isOpen, onClose }: SurvivalKitModalProps) {
   const mission = useGameStore((state) => state.mission)
-  const [tab, setTab] = useState<SurvivalKitTab>('expressions')
+  const [tab, setTab] = useState<SurvivalKitTab>('phrases')
 
   // 수첩을 닫으면 재생 중인 음성을 멈춥니다.
   useEffect(() => {
@@ -52,117 +65,153 @@ export function SurvivalKitModal({ isOpen, onClose }: SurvivalKitModalProps) {
 
   const expressions = mission?.expressions ?? []
   const vocabulary = mission?.vocabulary ?? []
-  const countryName = mission?.country.name ?? 'New Zealand'
-  const tabMeta = TAB_COPY[tab]
 
-  function playWord(word: string) {
-    void speak('study', word)
+  const isOfficerLine = (en: string) => (learnNotes[en]?.who ?? (en.endsWith('?') ? 'officer' : 'you')) === 'officer'
+  const phrasePages = [
+    { title: 'Officer asks', sub: '심사관의 질문', items: expressions.filter((item) => isOfficerLine(item.en)) },
+    { title: 'You say', sub: '내가 할 말', items: expressions.filter((item) => !isOfficerLine(item.en)) },
+  ]
+
+  let deskWords = vocabulary.filter((item) => DESK_WORDS.includes(item.word))
+  let otherWords = vocabulary.filter((item) => !DESK_WORDS.includes(item.word))
+  const isThemed = deskWords.length > 0 && otherWords.length > 0
+  if (!isThemed) {
+    const half = Math.ceil(vocabulary.length / 2)
+    deskWords = vocabulary.slice(0, half)
+    otherWords = vocabulary.slice(half)
   }
+  const wordPages = [
+    { title: isThemed ? 'At the desk' : 'Words', sub: isThemed ? '심사대에서' : '필수 어휘', items: deskWords },
+    { title: isThemed ? 'About your visit' : 'More words', sub: isThemed ? '방문에 대해' : '필수 어휘', items: otherWords },
+  ]
 
   return createPortal(
     <div className="survival-kit-backdrop" onClick={onClose}>
       <div
-        className="survival-kit-journal"
+        className="kit-passport"
         role="dialog"
         aria-modal="true"
         aria-labelledby="survival-kit-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <aside className="survival-kit-spine">
-          <div className="survival-kit-tag">
-            <span className="survival-kit-tag-icon" aria-hidden="true">
-              ✈
-            </span>
-            <p id="survival-kit-title" className="survival-kit-tag-title">
-              Survival Kit
-            </p>
-            <p className="survival-kit-tag-sub">여행 영어 가이드</p>
-          </div>
-
-          <nav className="survival-kit-nav" aria-label="수첩 메뉴">
-            {(Object.keys(TAB_COPY) as SurvivalKitTab[]).map((key) => (
+        <div className="kit-top">
+          <p id="survival-kit-title" className="kit-title">
+            SURVIVAL KIT
+          </p>
+          <nav className="kit-tabs" aria-label="수첩 메뉴">
+            {TABS.map((item) => (
               <button
-                key={key}
+                key={item.id}
                 type="button"
-                className={tab === key ? 'survival-kit-tab is-active' : 'survival-kit-tab'}
-                onClick={() => setTab(key)}
+                className={tab === item.id ? 'kit-tab is-active' : 'kit-tab'}
+                aria-pressed={tab === item.id}
+                onClick={() => setTab(item.id)}
               >
-                <span className="survival-kit-tab-icon" aria-hidden="true">
-                  {TAB_COPY[key].icon}
-                </span>
-                <span>{TAB_COPY[key].label}</span>
+                {item.label}
               </button>
             ))}
           </nav>
+        </div>
 
-          <div className="survival-kit-polaroid" aria-hidden="true">
-            <span className="survival-kit-polaroid-pin" />
-            <div className="survival-kit-polaroid-photo">{countryName.toUpperCase()}</div>
-            <p className="survival-kit-polaroid-label">{countryName}</p>
+        <div className="kit-book">
+          <div className="kit-spread">
+            {tab === 'phrases'
+              ? phrasePages.map((page) => (
+                  <section key={page.title} className="kit-page">
+                    <PageHead title={page.title} sub={page.sub} />
+                    <div className="kit-list">
+                      {page.items.map((item) => (
+                        <div key={item.en} className="kit-phrase">
+                          <div>
+                            <p className="kit-phrase-en">{item.en}</p>
+                            <p className="kit-phrase-ko">{item.ko}</p>
+                          </div>
+                          <button
+                            type="button"
+                            className="kit-speak"
+                            aria-label={`${item.en} 발음 듣기`}
+                            onClick={() => void speak('study', item.en)}
+                          >
+                            <SpeakerIcon />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                ))
+              : null}
+
+            {tab === 'words'
+              ? wordPages.map((page) => (
+                  <section key={page.title} className="kit-page">
+                    <PageHead title={page.title} sub={page.sub} />
+                    <div className="kit-list">
+                      {page.items.map((item) => (
+                        <div key={item.word} className="kit-word">
+                          <span className="kit-word-en">{item.word}</span>
+                          <span className="kit-word-ko">{item.meaning}</span>
+                          <button
+                            type="button"
+                            className="kit-speak is-small"
+                            aria-label={`${item.word} 발음 듣기`}
+                            onClick={() => void speak('study', item.word)}
+                          >
+                            <SpeakerIcon />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                ))
+              : null}
+
+            {tab === 'memo' && mission?.id === 'day1-immigration' ? (
+              <>
+                <section className="kit-page">
+                  <PageHead title="Your mission" sub="할 일" />
+                  <ol className="kit-steps">
+                    {IMMIGRATION_STEPS.map((step, index) => (
+                      <li key={step.en}>
+                        <span className="kit-step-number">{index + 1}</span>
+                        <div>
+                          <p className="kit-step-en">{step.en}</p>
+                          <p className="kit-step-ko">{step.ko}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+                <section className="kit-page">
+                  <PageHead title="Drawer code" sub="서랍 코드" />
+                  <div className="kit-code">
+                    {CODE_PARTS.map((part, index) => (
+                      <div key={part.en} className="kit-code-group">
+                        {index > 0 ? <span className="kit-code-plus">+</span> : null}
+                        <div className="kit-code-box">
+                          <b>?</b>
+                          <strong>{part.en}</strong>
+                          <small>{part.ko}</small>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="kit-code-note">세 숫자를 차례로 이으면 서랍 코드예요.</p>
+                </section>
+              </>
+            ) : null}
+
+            {tab === 'memo' && mission?.id !== 'day1-immigration' ? (
+              <section className="kit-page">
+                <PageHead title="Your mission" sub="할 일" />
+                <p className="kit-memo-text">{mission?.intro ?? '미션 메모가 없습니다.'}</p>
+              </section>
+            ) : null}
           </div>
-        </aside>
 
-        <section className="survival-kit-page">
-          <button type="button" className="survival-kit-close-x" aria-label="닫기" onClick={onClose}>
+          <button type="button" className="kit-close" aria-label="닫기" onClick={onClose}>
             ×
           </button>
-
-          <div className="survival-kit-stamp" aria-hidden="true">
-            IMMIGRATION
-            <span>✈</span>
-          </div>
-
-          <header className="survival-kit-page-head">
-            <h2 className="survival-kit-page-title">
-              <span aria-hidden="true">{tabMeta.icon}</span>
-              {tabMeta.title}
-            </h2>
-            <p className="survival-kit-page-intro">{tabMeta.intro}</p>
-          </header>
-
-          <div className="survival-kit-scroll">
-            {tab === 'expressions' ? (
-              expressions.length === 0 ? (
-                <p className="survival-kit-empty">이번 미션의 표현이 없습니다.</p>
-              ) : (
-                expressions.map((expression, index) => (
-                  <ExpressionCard key={expression.en} expression={expression} variant="journal" highlighted={index === 0} />
-                ))
-              )
-            ) : null}
-
-            {tab === 'vocabulary' ? (
-              vocabulary.length === 0 ? (
-                <p className="survival-kit-empty">등록된 어휘가 없습니다.</p>
-              ) : (
-                <div className="survival-kit-vocab-list">
-                  {vocabulary.map((item) => (
-                    <div key={item.word} className="survival-kit-vocab-row">
-                      <div>
-                        <p className="survival-kit-vocab-word">{item.word}</p>
-                        <p className="survival-kit-vocab-meaning">{item.meaning}</p>
-                      </div>
-                      <button
-                        type="button"
-                        className="expression-journal-speak"
-                        aria-label={`${item.word} 발음 듣기`}
-                        onClick={() => playWord(item.word)}
-                      >
-                        🔊
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )
-            ) : null}
-
-            {tab === 'memo' ? (
-              <div className="survival-kit-memo">
-                <div className="survival-kit-memo-box">{mission?.intro ?? '미션 메모가 없습니다.'}</div>
-              </div>
-            ) : null}
-          </div>
-        </section>
+        </div>
       </div>
     </div>,
     getAppPortalRoot(),
