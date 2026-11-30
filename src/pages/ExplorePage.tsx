@@ -11,6 +11,7 @@ import { ExploreSettingsModal } from '../components/ExploreSettingsModal'
 import { DeparturePuzzleModal } from '../components/departure/DeparturePuzzleModal'
 import { ListenModal } from '../components/ListenModal'
 import { LockModal } from '../components/LockModal'
+import { MissionIntroCard } from '../components/MissionIntroCard'
 import { MissionScene } from '../components/MissionScene'
 import type { SceneSpot } from '../components/MissionScene'
 import { MissionScenePanels } from '../components/MissionScenePanels'
@@ -35,6 +36,18 @@ type ClueCard = {
 export function ExplorePage() {
   const storedMission = useGameStore((state) => state.mission)
   const currentMission = resolveMission(storedMission)
+  // 단서를 하나도 찾기 전, 미션을 시작할 때만 안내판을 보여 줍니다.
+  const [isMissionStart] = useState(() => useGameStore.getState().clues.length === 0)
+
+  return (
+    <>
+      <ExploreScreen currentMission={currentMission} />
+      {isMissionStart && currentMission.id === 'day1-immigration' ? <MissionIntroCard /> : null}
+    </>
+  )
+}
+
+function ExploreScreen({ currentMission }: { currentMission: Mission }) {
   const exploreMode = currentMission.scene.exploreMode ?? 'panels'
 
   if (exploreMode === 'composite' && currentMission.scene.composite) {

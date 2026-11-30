@@ -37,7 +37,7 @@ export function PassportSelect({ selectedId, onSelect, onConfirm }: PassportSele
             <header className="passport-head">
               <p className="passport-brand">English Escape</p>
               <h1>Where is your first stamp?</h1>
-              <p className="passport-guide">Tap a stamp to choose your destination</p>
+              <p className="passport-guide">Tap a stamp!</p>
             </header>
             <div className="passport-stamps" role="group" aria-label="Choose a country">
               {STAMPS.map((item) => (

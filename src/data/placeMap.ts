@@ -20,7 +20,7 @@ export const placeCards: PlaceCard[] = [
   },
   {
     id: 'lodging',
-    en: 'Lodging',
+    en: 'Accommodation',
     blurb: '숙소 체크인과 생활',
     icon: '⌂',
   },

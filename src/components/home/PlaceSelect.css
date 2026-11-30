@@ -1,0 +1,224 @@
+/* 장소 선택 — 여권 비자 페이지. 여권 틀은 PassportSelect.css를 함께 씁니다. 1cqw = 12.8px */
+.place-select .passport-page--left {
+  gap: 0.94cqw;
+}
+
+/* 제목은 나라 이름 바로 아래로 올리고, 도장과는 간격을 둡니다. */
+.place-select .passport-head {
+  margin: -1.1cqw 0 0.3cqw;
+}
+
+.visa-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.passport-screen .visa-back {
+  width: 3.44cqw;
+  height: 3.44cqw;
+  min-height: 0;
+  padding: 0;
+  border: 0.16cqw solid #7a2f23;
+  border-radius: 50%;
+  background: transparent;
+  color: #7a2f23;
+  font: inherit;
+  font-size: 1.56cqw;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.visa-back-spacer {
+  width: 3.44cqw;
+}
+
+.visa-grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 0.78cqw 1.4cqw;
+  width: 100%;
+  min-height: 0;
+}
+
+.passport-screen .visa-stamp {
+  min-width: 0;
+  min-height: 0;
+  padding: 0.31cqw;
+  border: 0.23cqw solid var(--ink);
+  border-radius: 1.1cqw;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transform: rotate(var(--tilt));
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.passport-screen .visa-stamp:hover,
+.passport-screen .visa-stamp:focus-visible {
+  transform: rotate(var(--tilt)) scale(1.04);
+}
+
+.passport-screen .visa-stamp.is-selected {
+  box-shadow: 0 0 0 0.39cqw rgba(201, 161, 90, 0.55);
+}
+
+.visa-stamp-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.94cqw;
+  width: 100%;
+  height: 100%;
+  padding: 0 1.1cqw;
+  border: 1px dashed var(--ink);
+  border-radius: 0.7cqw;
+}
+
+.visa-stamp.is-selected .visa-stamp-inner {
+  background: var(--ink);
+  color: #fff6e2;
+}
+
+.visa-stamp-inner svg,
+.visa-nophoto svg {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visa-stamp-inner svg {
+  width: 2.5cqw;
+  height: 2.5cqw;
+  stroke-width: 1.8;
+}
+
+.visa-stamp-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.3;
+}
+
+.visa-stamp-name {
+  font-family: Cinzel, serif;
+  font-size: 1.48cqw;
+  font-weight: 700;
+}
+
+/* Accommodation처럼 긴 이름은 도장 안에 들어가도록 조금 작게 */
+.visa-stamp-name.is-long {
+  font-size: 1.2cqw;
+}
+
+.visa-stamp-status {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.86cqw;
+  font-weight: 700;
+  letter-spacing: 0.08cqw;
+  text-transform: uppercase;
+}
+
+.visa-nophoto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.94cqw;
+  width: 100%;
+  height: 100%;
+  background: #e6d5ae;
+  color: #6a5236;
+}
+
+.visa-nophoto svg {
+  width: 7.5cqw;
+  height: 7.5cqw;
+  stroke-width: 1.2;
+}
+
+.visa-nophoto span {
+  font-family: 'Courier Prime', monospace;
+  font-size: 1.17cqw;
+  font-weight: 700;
+  letter-spacing: 0.23cqw;
+  text-transform: uppercase;
+}
+
+.visa-tip {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 1cqw;
+  padding: 0.5cqw 1.1cqw;
+  border: 1px dashed #7a2f23;
+  border-radius: 0.8cqw;
+  background: rgba(255, 250, 240, 0.7);
+}
+
+.visa-kiwi {
+  flex-shrink: 0;
+  width: 4.4cqw;
+  height: 4.4cqw;
+}
+
+/* 키위새 옆 말풍선 인사 */
+.visa-greeting {
+  position: relative;
+  flex-shrink: 0;
+  max-width: 9cqw;
+  padding: 0.4cqw 0.9cqw;
+  border: 0.16cqw solid #7a2f23;
+  border-radius: 1.2cqw;
+  background: #fffaf0;
+  color: #7a2f23;
+  font-family: 'Noto Serif KR', serif;
+  font-size: 1.4cqw;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.visa-greeting::before {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 0.8cqw;
+  height: 0.9cqw;
+  background: #7a2f23;
+  clip-path: polygon(100% 0, 100% 100%, 0 50%);
+  transform: translateY(-50%);
+  content: '';
+}
+
+.visa-tip span {
+  color: #7a2f23;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.86cqw;
+  font-weight: 700;
+  letter-spacing: 0.15cqw;
+  text-transform: uppercase;
+}
+
+.passport-screen .visa-tip p {
+  color: #35230f;
+  font-size: 1.17cqw;
+  line-height: 1.45;
+}
+
+.passport-screen.place-select .passport-cta:disabled {
+  filter: grayscale(0.7);
+  opacity: 0.65;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .passport-screen .visa-stamp {
+    transition: none;
+  }
+}

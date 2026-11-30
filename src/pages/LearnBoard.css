@@ -1,0 +1,406 @@
+/* 학습 화면 — 공항 도착 전광판. 1280×720 시안 기준이며 1cqw = 12.8px 입니다. */
+.arrivals-screen {
+  container-type: size;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.arrivals-screen *,
+.arrivals-screen *::before,
+.arrivals-screen *::after {
+  box-sizing: border-box;
+}
+
+.arrivals-screen h1,
+.arrivals-screen h2,
+.arrivals-screen p,
+.arrivals-screen dl,
+.arrivals-screen dd {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-shadow: none;
+}
+
+.arrivals-screen button {
+  min-height: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.arrivals-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1cqw;
+  width: 100%;
+  height: 100%;
+  padding: 1.25cqw 2.19cqw 1.7cqw;
+  background: radial-gradient(ellipse at 30% 20%, #6a2b2b, #3b1417 60%, #240b0e);
+  color: #35230f;
+  font-family: 'Noto Sans KR', sans-serif;
+}
+
+/* 서울 → 오클랜드 */
+.arrivals-route {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 1.4cqw;
+  color: #f7ecd2;
+  font-family: Cinzel, serif;
+  font-size: 1.33cqw;
+  letter-spacing: 0.23cqw;
+}
+
+.arrivals-screen .arrivals-back {
+  flex-shrink: 0;
+  width: 3.44cqw;
+  height: 3.44cqw;
+  padding: 0;
+  border: 0.16cqw solid #c9a15a;
+  border-radius: 50%;
+  background: transparent;
+  color: #f7ecd2;
+  font-size: 1.56cqw;
+  line-height: 1;
+}
+
+.arrivals-track {
+  position: relative;
+  flex: 1;
+  height: 2.8cqw;
+}
+
+.arrivals-track::before {
+  position: absolute;
+  top: 1.3cqw;
+  right: 0;
+  left: 0;
+  border-top: 0.23cqw dashed #a8834a;
+  content: '';
+}
+
+.arrivals-track-done {
+  position: absolute;
+  top: 1.22cqw;
+  left: 0;
+  width: calc(var(--progress) * 100%);
+  height: 0.4cqw;
+  border-radius: 1cqw;
+  background: #e6c27a;
+  transition: width 0.5s ease;
+}
+
+.arrivals-track svg {
+  position: absolute;
+  top: 0.08cqw;
+  left: calc(var(--progress) * (100% - 2.65cqw));
+  width: 2.65cqw;
+  height: 2.65cqw;
+  fill: #ffe0a0;
+  transform: rotate(90deg);
+  transition: left 0.5s ease;
+}
+
+.arrivals-body {
+  display: flex;
+  flex: 1;
+  gap: 1.4cqw;
+  min-height: 0;
+}
+
+/* 왼쪽 전광판 */
+.arrivals-board {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 0.62cqw;
+  width: 46cqw;
+  min-height: 0;
+  padding: 0.94cqw;
+  border: 0.23cqw solid #c9a15a;
+  border-radius: 1.25cqw;
+  background: #1c1210;
+  box-shadow: 0 1.1cqw 2.34cqw rgba(0, 0, 0, 0.45);
+  color: #f7ecd2;
+}
+
+.arrivals-board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.31cqw;
+}
+
+.arrivals-title {
+  display: flex;
+  align-items: center;
+  gap: 0.94cqw;
+}
+
+.arrivals-title svg {
+  width: 1.9cqw;
+  height: 1.9cqw;
+  fill: #e6c27a;
+}
+
+.arrivals-screen .arrivals-title h1 {
+  display: flex;
+  gap: 0.23cqw;
+}
+
+.arrivals-title h1 span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.56cqw;
+  height: 2.1cqw;
+  border-radius: 0.31cqw;
+  background: linear-gradient(180deg, #3d2d27 0 48%, #0e0807 48% 52%, #30221e 52%);
+  color: #ffe0a0;
+  font-family: 'Roboto Mono', monospace;
+  font-size: 1.25cqw;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.arrivals-screen .arrivals-board-head p {
+  color: #e6c27a;
+  font-family: 'Roboto Mono', monospace;
+  font-size: 1.33cqw;
+}
+
+/* 목록은 번호와 문장만 — 지금 문장 외에는 흐리게 */
+.arrivals-screen .arrivals-row {
+  display: grid;
+  grid-template-columns: 3.6cqw minmax(0, 1fr) 2cqw;
+  align-items: center;
+}
+
+.arrivals-rows {
+  display: grid;
+  flex: 1;
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  gap: 0.4cqw;
+  min-height: 0;
+}
+
+.arrivals-screen .arrivals-row {
+  min-width: 0;
+  padding: 0 0.78cqw;
+  border: 1px solid transparent;
+  border-radius: 0.55cqw;
+  background: #2c1c19;
+  color: #cbb994;
+  text-align: left;
+}
+
+.arrivals-screen .arrivals-row.is-now {
+  border-color: #ffe0a0;
+  background: #e6c27a;
+  color: #2a100c;
+}
+
+.arrivals-no {
+  font-family: 'Roboto Mono', monospace;
+  font-size: 1.2cqw;
+  opacity: 0.8;
+}
+
+.arrivals-en {
+  overflow: hidden;
+  font-family: 'Roboto Mono', monospace;
+  font-size: 1.65cqw;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arrivals-check {
+  color: #e6c27a;
+  font-size: 1.5cqw;
+  text-align: right;
+}
+
+/* 오른쪽 큰 표현 카드 */
+.arrivals-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.86cqw;
+  min-width: 0;
+  min-height: 0;
+  padding: 1.4cqw 1.87cqw;
+  border-radius: 1.25cqw;
+  background: #f7ecd2;
+  box-shadow: 0 1.1cqw 2.34cqw rgba(0, 0, 0, 0.45);
+}
+
+.arrivals-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.arrivals-badge {
+  padding: 0.4cqw 1.1cqw;
+  border-radius: 8cqw;
+  color: #fff6e2;
+  font-size: 1.33cqw;
+  font-weight: 700;
+}
+
+.arrivals-badge--officer {
+  background: #1f4e79;
+}
+
+.arrivals-badge--you {
+  background: #2f5d3a;
+}
+
+.arrivals-screen .arrivals-listen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.75cqw;
+  height: 3.75cqw;
+  padding: 0;
+  border: 0.16cqw solid #7a2f23;
+  border-radius: 50%;
+  background: #fffaf0;
+  color: #7a2f23;
+}
+
+.arrivals-listen svg {
+  width: 1.9cqw;
+  height: 1.9cqw;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 문장과 뜻을 카드 가운데에 크게 */
+.arrivals-focus {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.7cqw;
+  min-height: 0;
+  text-align: center;
+}
+
+.arrivals-screen .arrivals-card h2 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5cqw 0.94cqw;
+  color: #35230f;
+  font-family: 'Noto Serif KR', serif;
+  font-size: 3.6cqw;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.arrivals-card h2 span {
+  border-bottom: 0.4cqw solid transparent;
+}
+
+.arrivals-card h2 span.is-key {
+  border-bottom-color: #e6c27a;
+  color: #8c3a2b;
+}
+
+.arrivals-screen .arrivals-ko {
+  color: #6a5236;
+  font-size: 1.8cqw;
+  font-weight: 500;
+}
+
+/* 어느 상황에 쓰는지 */
+.arrivals-screen .arrivals-focus .arrivals-usage {
+  padding: 0.7cqw 1.4cqw;
+  border: 0.12cqw dashed #b98b4d;
+  border-radius: 0.94cqw;
+  color: #5a4328;
+  font-size: 1.33cqw;
+  line-height: 1.5;
+}
+
+.arrivals-words {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  gap: 0.94cqw;
+}
+
+.arrivals-words div {
+  display: flex;
+  flex: 0 1 17cqw;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 0.4cqw 0.5cqw;
+  border-radius: 0.94cqw;
+  background: #fffaf0;
+}
+
+.arrivals-words dt {
+  color: #8c3a2b;
+  font-family: 'Roboto Mono', monospace;
+  font-size: 1.95cqw;
+  font-weight: 700;
+}
+
+.arrivals-words dd {
+  color: #35230f;
+  font-size: 1.4cqw;
+}
+
+.arrivals-controls {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.78cqw;
+  margin-top: 0.5cqw;
+}
+
+.arrivals-screen .arrivals-prev,
+.arrivals-screen .arrivals-next {
+  height: 4.2cqw;
+  border-radius: 0.94cqw;
+  font-weight: 700;
+}
+
+.arrivals-screen .arrivals-prev {
+  width: 8.6cqw;
+  border: 0.16cqw solid #7a2f23;
+  background: transparent;
+  color: #7a2f23;
+  font-size: 1.33cqw;
+}
+
+.arrivals-screen .arrivals-prev:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.arrivals-screen .arrivals-next {
+  flex: 1;
+  border: 0.16cqw solid #e6c27a;
+  background: linear-gradient(180deg, #8c3a2b, #682319);
+  color: #fff2d8;
+  font-size: 1.5cqw;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrivals-track-done,
+  .arrivals-track svg {
+    transition: none;
+  }
+}

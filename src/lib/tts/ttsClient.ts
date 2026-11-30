@@ -119,6 +119,21 @@ export function speak(character: TtsCharacter, text: string, { rate = 1 } = {}):
   })
 }
 
+/**
+ * 문장들의 음성을 미리 받아 둡니다. 무료 모델에 한꺼번에 요청하지 않도록 하나씩 받고,
+ * 실패하면 멈춥니다. 재생은 하지 않습니다.
+ */
+export async function preloadSpeech(character: TtsCharacter, texts: string[]): Promise<void> {
+  for (const text of texts) {
+    if (!useSettingsStore.getState().soundEnabled) return
+    try {
+      await loadAudio(character, text)
+    } catch {
+      return
+    }
+  }
+}
+
 /** 화면을 벗어나면 재생 중인 음성을 멈춥니다. */
 export function useStopSpeechOnLeave(): void {
   useEffect(() => stopSpeaking, [])
