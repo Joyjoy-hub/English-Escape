@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 
 import { getAppPortalRoot } from '../appPortal'
 import { CompositeExplore } from '../components/CompositeExplore'
+import { HudHintButton, HudSettingsButton } from '../components/MissionHudIconButtons'
 import { DrawerUnlockModal } from '../components/DrawerUnlockModal'
 import { ClueInventory } from '../components/ClueInventory'
 import { ExploreSettingsModal } from '../components/ExploreSettingsModal'
@@ -186,24 +187,9 @@ function GalleryExplore({ mission }: GalleryExploreProps) {
           >
             ←
           </button>
-          <div className="explore-gallery-hud-actions">
-            <button type="button" className="explore-hint-button explore-hint-button--gallery" onClick={showSearchHint}>
-              수상한 곳 비추기
-            </button>
-            <button
-              type="button"
-              className="explore-settings-button explore-settings-button--gallery"
-              aria-label="설정"
-              onClick={() => setSettingsOpen(true)}
-            >
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7">
-                <circle cx="12" cy="12" r="3" />
-                <path
-                  d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </button>
+          <div className="explore-gallery-hud-actions mission-hud-actions">
+            <HudHintButton onClick={showSearchHint} />
+            <HudSettingsButton onClick={() => setSettingsOpen(true)} />
           </div>
         </header>
 

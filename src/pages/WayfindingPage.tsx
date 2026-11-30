@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 
+import { HudHintButton, HudSettingsButton } from '../components/MissionHudIconButtons'
 import { LobbySettings } from '../components/lobby/LobbySettings'
 import { stepPath } from '../components/StepGuard'
 import { day1Mission } from '../data/missions/day1'
@@ -148,25 +149,18 @@ export function WayfindingPage() {
           />
         ) : null}
 
-        <div className="lobby-badge">{wayfinding.badge}</div>
         <div className="way-directions">
           <strong>{wayfinding.speaker}</strong>
           <span>{wayfinding.directions}</span>
         </div>
-        <div className="lobby-hud">
-          <button
-            type="button"
-            className="lobby-chip"
+        <div className="lobby-hud mission-hud-actions">
+          <HudHintButton
             onClick={() => {
               useHint()
               setNotice(wayfinding.hints[stage])
             }}
-          >
-            Hint
-          </button>
-          <button type="button" className="lobby-chip" onClick={() => setSettingsOpen((open) => !open)}>
-            Settings
-          </button>
+          />
+          <HudSettingsButton onClick={() => setSettingsOpen(true)} />
         </div>
         {settingsOpen ? <LobbySettings onClose={() => setSettingsOpen(false)} /> : null}
 

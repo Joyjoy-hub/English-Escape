@@ -1,73 +1,36 @@
 .talk-hint-backdrop {
-  position: fixed;
-  inset: 0;
   z-index: 80;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  background: rgba(8, 5, 3, 0.72);
 }
 
-.talk-hint-panel {
-  width: min(100%, 420px);
-  padding: 20px 22px 18px;
-  color: #fbf1dc;
-  background: #2a1d14;
-  border: 2px solid #c9a15c;
-  border-radius: 14px;
-  font-family: Georgia, 'Times New Roman', serif;
+.talk-hint-spine-note {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid rgba(241, 212, 138, 0.55);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fff8ea 0%, #f4e6c8 100%);
+  color: #2a1708;
+  font-size: 13px;
+  font-weight: 700;
 }
 
-.talk-hint-title {
-  margin: 0 0 10px;
-  color: #f0cf8e;
-  font-size: 22px;
+.talk-hint-spine-note-icon {
+  font-size: 15px;
+  line-height: 1;
 }
 
-.talk-hint-body {
-  margin: 0 0 16px;
-  line-height: 1.55;
-  font-size: 17px;
+.talk-hint-memo {
+  white-space: pre-line;
+  min-height: 0;
 }
 
-.talk-hint-close {
-  width: 100%;
-}
-/* —— 안내판 디자인 —— */
-.talk-hint-panel {
-  padding-bottom: 36px;
-  border: 2px solid #b98b4d;
-  border-radius: 25px;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 620 48' preserveAspectRatio='none'%3E%3Cpath fill='%23d9ad72' fill-opacity='.35' d='M0 35Q130 55 270 34L380 8 420 30 470 2 540 34 620 20V48H0Z'/%3E%3C/svg%3E") bottom / 100% 48px no-repeat,
-    linear-gradient(135deg, #fffaf0, #faf3e6);
-  box-shadow: 0 12px 40px #0005;
-  color: #352116;
-  font-family: Georgia, 'Times New Roman', serif;
-}
-
-.talk-hint-title {
-  padding-bottom: 12px;
-  border-bottom: 1px dashed #d9bd96;
-  background: none;
-  color: #352116;
-}
-
-.talk-hint-title::before {
-  content: '✈ ';
-  color: #936126;
-}
-
-.talk-hint-body {
-  color: #352116;
-}
-
-.talk-hint-panel .talk-hint-close {
-  padding: 10px;
-  border: 0;
-  border-radius: 12px;
-  background: #503522;
-  color: #fff8ed;
-  font: inherit;
-  cursor: pointer;
+@media (max-width: 720px) {
+  .talk-hint-spine-note {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
 }

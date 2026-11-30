@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
+import { ExploreSettingsModal } from '../components/ExploreSettingsModal'
+import { HudHintButton, HudSettingsButton } from '../components/MissionHudIconButtons'
 import { SurvivalKitModal } from '../components/SurvivalKitModal'
 import { TalkHintModal } from '../components/TalkHintModal'
 import { LOBBY_BIRD_DONE, lobbyScene } from '../data/lobbyKiwiPuzzle'
@@ -68,6 +70,7 @@ export function DialoguePage() {
   const [showStamp, setShowStamp] = useState(initialTurn >= dialogue.turns.length)
   const [kitOpen, setKitOpen] = useState(false)
   const [hintOpen, setHintOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [choicesOpen, setChoicesOpen] = useState(false)
   const [shuffledChoices, setShuffledChoices] = useState<DialogueChoice[]>([])
   const [disabledChoiceIds, setDisabledChoiceIds] = useState<Set<string>>(() => new Set())
@@ -235,10 +238,24 @@ export function DialoguePage() {
     [dialogue.slots, slots],
   )
 
+  const arrivalCardHint = useMemo(() => {
+    const hotspot = mission.scene.hotspots.find((item) => item.id === 'arrival-card')
+    if (hotspot && hotspot.type === 'read') return hotspot.text
+    return ''
+  }, [mission.scene.hotspots])
+
   const currentTurn = dialogue.turns[turnIndex]
   const listenTarget = dialogue.turns[Math.min(turnIndex, dialogue.turns.length - 1)]
-  const currentHint =
-    currentTurn?.hint ?? 'Listen to the officer’s question and choose a short, clear answer.'
+  const currentHint = useMemo(() => {
+    if (!currentTurn) return 'Listen to the officer’s question and choose a short, clear answer.'
+    if (
+      arrivalCardHint &&
+      (currentTurn.id === 'ask-duration' || currentTurn.id === 'ask-lodging')
+    ) {
+      return arrivalCardHint
+    }
+    return currentTurn.hint ?? 'Listen to the officer’s question and choose a short, clear answer.'
+  }, [arrivalCardHint, currentTurn])
 
   return (
     <main className="dialogue-page talk-stage">
@@ -254,12 +271,11 @@ export function DialoguePage() {
       ))}
 
       <header className="explore-gallery-hud composite-hud talk-hud">
-        <button type="button" className="talk-chip talk-btn" onClick={() => setHintOpen(true)}>
-          Hint
-        </button>
-        <button type="button" className="talk-chip talk-btn talk-chip--right" onClick={() => setKitOpen(true)}>
-          Kit
-        </button>
+        <div className="talk-hud-spacer" aria-hidden="true" />
+        <div className="explore-gallery-hud-actions mission-hud-actions">
+          <HudHintButton onClick={() => setHintOpen(true)} />
+          <HudSettingsButton onClick={() => setSettingsOpen(true)} />
+        </div>
       </header>
 
       {choicesOpen && currentTurn && !showStamp ? (
@@ -307,6 +323,14 @@ export function DialoguePage() {
       ) : null}
 
       <TalkHintModal isOpen={hintOpen} onClose={() => setHintOpen(false)} hint={currentHint} />
+      <ExploreSettingsModal
+        isOpen={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        onOpenSurvivalKit={() => {
+          setSettingsOpen(false)
+          setKitOpen(true)
+        }}
+      />
       <SurvivalKitModal isOpen={kitOpen} onClose={() => setKitOpen(false)} />
     </main>
   )

@@ -66,6 +66,7 @@
   inset: 2% 1.5% auto;
   z-index: 6;
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   padding: 0;
@@ -74,15 +75,14 @@
   pointer-events: none;
 }
 
-.talk-hud .talk-chip {
+.talk-hud .mission-hud-actions,
+.talk-hud .mission-hud-icon-btn {
   pointer-events: auto;
-  padding: 0.6cqw 1.4cqw;
-  font-size: 1.3cqw;
-  border-radius: 30px;
 }
 
-.talk-chip--right {
-  margin-left: auto;
+.talk-hud-spacer {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .talk-choices {
@@ -279,11 +279,6 @@
   .talk-listen {
     font-size: 13px;
     padding: 8px 12px;
-  }
-
-  .talk-hud .talk-chip {
-    font-size: 14px;
-    padding: 8px 14px;
   }
 
   .talk-stamp {

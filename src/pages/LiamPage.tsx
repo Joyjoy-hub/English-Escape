@@ -42,7 +42,7 @@ export function LiamPage() {
       <div className="lobby-stage">
         <LiamDialogue
           onHint={useHint}
-          onSettings={() => setSettingsOpen((open) => !open)}
+          onSettings={() => setSettingsOpen(true)}
           onContinue={() => void goToWayfinding()}
         />
         {settingsOpen ? <LobbySettings onClose={() => setSettingsOpen(false)} /> : null}

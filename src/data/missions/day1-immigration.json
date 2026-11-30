@@ -327,7 +327,7 @@
         "id": "ask-duration",
         "npcText": "How long will you stay?",
         "reply": "Three months? Enjoy your time in New Zealand!",
-        "hint": "Check your arrival card.",
+        "hint": "New Zealand Arrival Card\nFamily name: Kim\nPurpose of visit: Study\nHow long will you stay? 3 months\nWhere will you be staying? A homestay in Auckland\nHelp card: If you need this paper, say, \"I'd like to fill out this form.\"",
         "choices": [
           {
             "id": "duration-good",
@@ -356,7 +356,7 @@
         "id": "ask-lodging",
         "npcText": "Where will you be staying?",
         "reply": "A homestay in Auckland? That sounds lovely!",
-        "hint": "Check your homestay letter.",
+        "hint": "New Zealand Arrival Card\nFamily name: Kim\nPurpose of visit: Study\nHow long will you stay? 3 months\nWhere will you be staying? A homestay in Auckland\nHelp card: If you need this paper, say, \"I'd like to fill out this form.\"",
         "choices": [
           {
             "id": "lodging-good",
@@ -367,10 +367,10 @@
           },
           {
             "id": "lodging-awkward",
-            "text": "Could you say that again? Homestay, Auckland.",
+            "text": "I am stay Auckland homestay.",
             "slot": "lodging",
             "quality": "awkward",
-            "naturalVersion": "Could you say that again, please? I'll be staying at a homestay in Auckland."
+            "naturalVersion": "I'll be staying at a homestay in Auckland."
           },
           {
             "id": "lodging-wrong",
@@ -449,7 +449,7 @@
       ],
       "copy": {
         "idle": "Tap the EXIT sign to find your exit door!",
-        "lockedDoor": "This door is locked. Choose a number on the keypad.",
+        "lockedDoor": "That is not your exit. Listen to the announcement again.",
         "wrongKeypad": "Try again. Listen to the announcement once more.",
         "success": "Door 7 is open. You escaped the airport!",
         "hintStatus": "Tap the EXIT sign to hear the announcement.",

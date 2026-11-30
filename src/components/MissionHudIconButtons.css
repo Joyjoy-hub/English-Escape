@@ -1,0 +1,43 @@
+.mission-hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mission-hud-icon-btn {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  margin: 0;
+  border: 2px solid #c9a15c;
+  border-radius: 30px;
+  background: #2a1d14;
+  color: #fbf1dc;
+  line-height: 0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.mission-hud-icon-btn:hover:not(:disabled),
+.mission-hud-icon-btn:focus-visible {
+  background: #4a3423;
+  outline: none;
+}
+
+.mission-hud-icon-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.mission-hud-icon {
+  display: block;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}

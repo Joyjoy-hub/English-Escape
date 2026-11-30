@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { HudHintButton, HudSettingsButton } from '../MissionHudIconButtons';
 import { dialogue } from './dialogueData';
 import background from './assets/airport-background.png';
 import liam from './assets/liam-character.png';
@@ -30,21 +31,14 @@ export default function LiamDialogue({ onContinue, onSettings, onHint }: Props) 
       <img className="ld-character" src={liam} alt="Airport Officer Liam" />
 
       {/* 공통 상단 UI (로비 화면과 같은 모양) */}
-      <div className="lobby-badge">ENGLISH ESCAPE</div>
-      <div className="lobby-hud">
-        <button
-          type="button"
-          className="lobby-chip"
+      <div className="lobby-hud mission-hud-actions">
+        <HudHintButton
           onClick={() => {
             onHint?.();
             setHint((value) => !value);
           }}
-        >
-          Hint
-        </button>
-        <button type="button" className="lobby-chip" disabled={!onSettings} onClick={onSettings}>
-          Settings
-        </button>
+        />
+        <HudSettingsButton onClick={() => onSettings?.()} disabled={!onSettings} />
       </div>
 
       <div className="ld-bubble" aria-live="polite">

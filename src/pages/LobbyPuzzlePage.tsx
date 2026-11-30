@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 
+import { HudHintButton, HudSettingsButton } from '../components/MissionHudIconButtons'
 import { LetterNote } from '../components/lobby/LetterNote'
 import { LobbySettings } from '../components/lobby/LobbySettings'
 import { PuzzlePanel } from '../components/lobby/PuzzlePanel'
@@ -181,14 +182,9 @@ export function LobbyPuzzlePage() {
           </>
         ) : null}
 
-        <div className="lobby-badge">{lobbyScene.badge}</div>
-        <div className="lobby-hud">
-          <button type="button" className="lobby-chip" onClick={showHint}>
-            Hint
-          </button>
-          <button type="button" className="lobby-chip" onClick={() => setSettingsOpen((open) => !open)}>
-            Settings
-          </button>
+        <div className="lobby-hud mission-hud-actions">
+          <HudHintButton onClick={showHint} />
+          <HudSettingsButton onClick={() => setSettingsOpen(true)} />
         </div>
         {settingsOpen ? <LobbySettings onClose={() => setSettingsOpen(false)} /> : null}
 
