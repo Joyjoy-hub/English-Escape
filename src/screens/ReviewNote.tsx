@@ -1,3 +1,5 @@
+import { useAuthStore } from '../store/authStore'
+import { useCloudSyncStore } from '../store/cloudSyncStore'
 import { useReviewStore } from '../store/reviewStore'
 import './ReviewNote.css'
 
@@ -10,17 +12,31 @@ function speakEnglish(text: string) {
 }
 
 export function ReviewNote() {
+  const user = useAuthStore((state) => state.user)
+  const authReady = useAuthStore((state) => state.ready)
+  const reviewStatus = useCloudSyncStore((state) => state.reviewStatus)
+  const reviewMessage = useCloudSyncStore((state) => state.reviewMessage)
   const items = useReviewStore((state) => state.items)
   const removeReviewItem = useReviewStore((state) => state.removeReviewItem)
   const notes = [...items].sort((left, right) => right.createdAt.localeCompare(left.createdAt))
+  const showCloudHint = authReady && Boolean(user)
+  const loading = showCloudHint && reviewStatus === 'loading'
 
   return (
     <main className="review-note">
       <p className="page-kicker">English Escape</p>
       <h1>복습 노트</h1>
-      {notes.length === 0 ? (
-        <p className="review-empty">아직 저장된 표현이 없어요</p>
-      ) : (
+      {loading ? <p className="review-sync-status">클라우드에서 복습 기록을 불러오는 중이에요…</p> : null}
+      {reviewStatus === 'error' && reviewMessage ? (
+        <p className="review-sync-error" role="alert">
+          {reviewMessage}
+        </p>
+      ) : null}
+      {!loading && notes.length === 0 ? (
+        <p className="review-empty">
+          {showCloudHint ? '아직 저장된 표현이 없어요. 미션을 클리어하면 여기에 쌓여요.' : '아직 저장된 표현이 없어요'}
+        </p>
+      ) : !loading ? (
         <ul className="review-list">
           {notes.map((item) => (
             <li key={item.id}>
@@ -41,7 +57,7 @@ export function ReviewNote() {
             </li>
           ))}
         </ul>
-      )}
+      ) : null}
     </main>
   )
 }

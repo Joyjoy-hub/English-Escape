@@ -23,6 +23,8 @@ type ReviewActions = {
   addReviewItems: (items: ReviewDraft[]) => void
   removeReviewItem: (id: string) => void
   clearAll: () => void
+  /** 로그인 사용자 — Supabase에서 불러온 목록 (최신순) */
+  setItemsFromCloud: (items: ReviewItem[]) => void
 }
 
 function pairKey(mine: string, natural: string) {
@@ -62,6 +64,8 @@ export const useReviewStore = create<ReviewState & ReviewActions>()(
         })),
 
       clearAll: () => set({ items: [] }),
+
+      setItemsFromCloud: (items) => set({ items }),
     }),
     {
       name: 'english-escape-review',

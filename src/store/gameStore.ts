@@ -19,7 +19,7 @@ export type MistakeRecord = {
 
 export type SlotProgress = Record<DialogueSlotId, boolean>
 
-type GameState = {
+export type GameState = {
   mission: Mission | null
   step: GameStep
   clues: CollectedClue[]

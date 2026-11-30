@@ -53,7 +53,8 @@
 /* —— 공통 카드형 페이지 —— */
 .app-landscape-stage .page,
 .app-landscape-stage .result-page,
-.app-landscape-stage .review-note {
+.app-landscape-stage .review-note,
+.app-landscape-stage .auth-screen {
   width: 100%;
   height: 100%;
   max-width: none;
@@ -103,8 +104,12 @@
 }
 
 .app-landscape-stage .title-main {
-  width: min(100%, 900px);
-  gap: clamp(12px, 2.5cqh, 18px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 440px);
+  gap: clamp(14px, 3cqh, 22px);
 }
 
 .app-landscape-stage .title-screen h1 {
@@ -127,25 +132,13 @@
   letter-spacing: 0.16em;
 }
 
-@container landscape (min-width: 520px) {
-  .app-landscape-stage .title-main {
-    flex-direction: row;
-    align-items: stretch;
-    gap: clamp(14px, 3cqw, 24px);
-  }
+.app-landscape-stage .title-plaque {
+  width: 100%;
+}
 
-  .app-landscape-stage .title-plaque {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .app-landscape-stage .title-actions {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    flex: 0 0 auto;
-    width: min(220px, 26cqw);
-  }
+.app-landscape-stage .title-actions {
+  width: 100%;
+  max-width: 440px;
 }
 
 /* —— 홈(지도) —— */

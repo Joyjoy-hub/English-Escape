@@ -1,14 +1,27 @@
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 
+import { useAuthStore } from '../store/authStore'
 import './Title.css'
 
 export function Title() {
   const navigate = useNavigate()
+  const user = useAuthStore((state) => state.user)
+  const ready = useAuthStore((state) => state.ready)
 
   return (
     <main className="title-screen">
       <img className="title-bg" src="/title-opening.jpg" alt="" />
       <div className="title-veil" />
+      <div className="title-auth-corner">
+        {ready && user ? (
+          <span className="title-auth-email" title={user.email ?? ''}>
+            {user.email}
+          </span>
+        ) : null}
+        <Link className="title-auth-link" to="/auth">
+          계정
+        </Link>
+      </div>
       <div className="title-main">
         <header className="title-plaque">
           <div className="title-plaque-inner">
