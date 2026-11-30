@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 
+import { PassportSelect } from '../components/home/PassportSelect'
 import { stepPath } from '../components/StepGuard'
 import { countryMapPins } from '../data/countryMap'
 import { destinations } from '../data/destinations'
@@ -26,12 +27,10 @@ export function HomePage() {
   const goToStep = useGameStore((state) => state.goToStep)
   const [hydrated, setHydrated] = useState(() => useGameStore.persist.hasHydrated())
   const [countryId, setCountryId] = useState<string | null>(null)
-  const [focusedCountryId, setFocusedCountryId] = useState<string | null>('new-zealand')
+  const [focusedCountryId, setFocusedCountryId] = useState('new-zealand')
   const [closedPlaceId, setClosedPlaceId] = useState<string | null>(null)
   const country = destinations.countries.find((item) => item.id === countryId) ?? null
   const countryPin = countryMapPins.find((pin) => pin.id === countryId) ?? null
-  const focusedPin = countryMapPins.find((pin) => pin.id === focusedCountryId) ?? null
-  const focusedCountry = destinations.countries.find((item) => item.id === focusedCountryId) ?? null
   const canContinue = Boolean(
     hydrated &&
       country &&
@@ -69,70 +68,7 @@ export function HomePage() {
 
   if (!country) {
     return (
-      <main className="dest-screen">
-        <div className="dest-map-scroll">
-          <div className="dest-map" role="group" aria-label="세계 지도">
-            <img className="dest-map-image" src="/world-map.jpg" alt="" />
-            <div className="dest-map-veil" aria-hidden="true" />
-
-            {focusedPin ? (
-              <span
-                className="dest-plane"
-                style={{ left: `${focusedPin.x}%`, top: `${focusedPin.y}%` }}
-                aria-hidden="true"
-              >
-                ✈
-              </span>
-            ) : null}
-
-            {countryMapPins.map((pin) => {
-              const label = destinations.countries.find((item) => item.id === pin.id)?.name ?? pin.en
-              const selected = pin.id === focusedCountryId
-              return (
-                <button
-                  key={pin.id}
-                  type="button"
-                  className={selected ? 'dest-pin is-selected' : 'dest-pin'}
-                  style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
-                  aria-pressed={selected}
-                  aria-label={label}
-                  onClick={() => setFocusedCountryId(pin.id)}
-                >
-                  <span className="dest-pin-ring" aria-hidden="true">
-                    <img src={pin.landmark} alt="" />
-                  </span>
-                  <span className="dest-pin-name">{label}</span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        <header className="dest-top">
-          <p className="dest-brand">English Escape</p>
-          <div className="dest-top-copy">
-            <h1>국가 선택</h1>
-            <p>지도의 나라를 눌러 여행을 시작하세요</p>
-          </div>
-        </header>
-
-        {focusedPin && focusedCountry ? (
-          <section className="dest-panel" aria-live="polite">
-            <div className="dest-panel-photo">
-              <img src={focusedPin.landmark} alt="" />
-            </div>
-            <div className="dest-panel-body">
-              <p className="dest-panel-en">{focusedPin.en}</p>
-              <h2>{focusedCountry.name}</h2>
-              <p className="dest-panel-tag">{focusedPin.tagline}</p>
-              <p className="dest-panel-blurb">{focusedPin.blurb}</p>
-              <button type="button" className="dest-panel-cta" onClick={() => chooseCountry(focusedPin.id)}>
-                모험 시작하기
-              </button>
-            </div>
-          </section>
-        ) : null}
-      </main>
+      <PassportSelect selectedId={focusedCountryId} onSelect={setFocusedCountryId} onConfirm={chooseCountry} />
     )
   }
 

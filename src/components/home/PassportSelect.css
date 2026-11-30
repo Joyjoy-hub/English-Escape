@@ -1,0 +1,329 @@
+/* 국가 선택 — 펼친 여권. 1280×720 시안 기준이며 1cqw = 12.8px 입니다. */
+.passport-screen {
+  container-type: size;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.passport-screen *,
+.passport-screen *::before,
+.passport-screen *::after {
+  box-sizing: border-box;
+}
+
+.passport-screen h1,
+.passport-screen h2,
+.passport-screen p {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-shadow: none;
+}
+
+.passport-cover {
+  width: 100%;
+  height: 100%;
+  padding: 1.56cqw 2.19cqw;
+  background: radial-gradient(ellipse at 30% 20%, #6a2b2b, #3b1417 60%, #240b0e);
+}
+
+.passport-book {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+  padding: 0.62cqw;
+  border: 0.16cqw solid #c9a15a;
+  border-radius: 1.7cqw;
+  box-shadow: 0 1.4cqw 3.1cqw rgba(0, 0, 0, 0.5);
+}
+
+.passport-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  color: #35230f;
+  font-family: 'Noto Sans KR', sans-serif;
+}
+
+.passport-page--left {
+  align-items: center;
+  gap: 1.1cqw;
+  padding: 1.7cqw 2.5cqw;
+  border-radius: 1.1cqw 0 0 1.1cqw;
+  background:
+    repeating-radial-gradient(circle at 0% 100%, rgba(150, 110, 50, 0.09) 0, rgba(150, 110, 50, 0.09) 1px, transparent 2px, transparent 13px),
+    linear-gradient(90deg, #f7ecd2 82%, #dcc9a0);
+}
+
+.passport-page--right {
+  gap: 0.86cqw;
+  padding: 1.4cqw 2.5cqw 1cqw;
+  border-radius: 0 1.1cqw 1.1cqw 0;
+  background:
+    repeating-radial-gradient(circle at 100% 0%, rgba(150, 110, 50, 0.09) 0, rgba(150, 110, 50, 0.09) 1px, transparent 2px, transparent 13px),
+    linear-gradient(90deg, #dcc9a0, #f7ecd2 18%);
+}
+
+.passport-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3cqw;
+}
+
+.passport-screen .passport-brand {
+  color: #7a2f23;
+  font-family: Cinzel, serif;
+  font-size: 1.05cqw;
+  letter-spacing: 0.4cqw;
+  text-transform: uppercase;
+}
+
+.passport-screen .passport-head h1 {
+  color: #35230f;
+  font-family: 'Noto Serif KR', serif;
+  font-size: 2.34cqw;
+  line-height: 1.35;
+}
+
+.passport-screen .passport-guide {
+  color: #6a5236;
+  font-size: 1.1cqw;
+}
+
+.passport-stamps {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1cqw 1.7cqw;
+  width: 100%;
+}
+
+.passport-screen .passport-stamp {
+  width: 11.7cqw;
+  height: 11.7cqw;
+  min-height: 0;
+  padding: 0.4cqw;
+  border: 0.23cqw solid var(--ink);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transform: rotate(var(--tilt));
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.passport-screen .passport-stamp--box {
+  width: 12.8cqw;
+  height: 10.3cqw;
+  border-radius: 1.4cqw;
+}
+
+.passport-screen .passport-stamp--oval {
+  width: 13.1cqw;
+  height: 10.6cqw;
+}
+
+.passport-screen .passport-stamp:hover,
+.passport-screen .passport-stamp:focus-visible {
+  transform: rotate(var(--tilt)) scale(1.05);
+}
+
+.passport-screen .passport-stamp.is-selected {
+  box-shadow:
+    0 0 0 0.47cqw rgba(201, 161, 90, 0.55),
+    0 0.8cqw 1.56cqw rgba(70, 40, 10, 0.3);
+}
+
+.passport-stamp-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15cqw;
+  width: 100%;
+  height: 100%;
+  border: 1px dashed var(--ink);
+  border-radius: inherit;
+  line-height: 1.25;
+}
+
+.passport-stamp.is-selected .passport-stamp-inner {
+  background: var(--ink);
+  color: #fff6e2;
+}
+
+.passport-stamp-city {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.8cqw;
+  font-weight: 700;
+  letter-spacing: 0.15cqw;
+}
+
+.passport-stamp-code {
+  font-family: Cinzel, serif;
+  font-size: 2.65cqw;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.passport-stamp-name {
+  font-size: 1.25cqw;
+  font-weight: 700;
+}
+
+.passport-stamp-status {
+  font-size: 0.86cqw;
+}
+
+.passport-visa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #7a2f23;
+  font-family: Cinzel, serif;
+  font-size: 1.1cqw;
+  letter-spacing: 0.3cqw;
+  text-transform: uppercase;
+}
+
+.passport-visa svg {
+  width: 1.7cqw;
+  height: 1.7cqw;
+  fill: currentColor;
+}
+
+.passport-photo {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0.4cqw 0.47cqw 0;
+  padding: 0.78cqw;
+  background: #fffaf0;
+  box-shadow: 0 0.78cqw 1.7cqw rgba(70, 40, 10, 0.28);
+  transform: rotate(-1deg);
+}
+
+.passport-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.passport-tape {
+  position: absolute;
+  top: -0.78cqw;
+  width: 7.2cqw;
+  height: 1.9cqw;
+  background: rgba(214, 180, 112, 0.78);
+}
+
+.passport-tape--left {
+  left: 2.8cqw;
+  transform: rotate(-5deg);
+}
+
+.passport-tape--right {
+  right: 2.8cqw;
+  transform: rotate(4deg);
+}
+
+.passport-seal {
+  position: absolute;
+  right: 1.7cqw;
+  bottom: 1.7cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 8.75cqw;
+  height: 8.75cqw;
+  border: 0.31cqw double #7a2f23;
+  border-radius: 50%;
+  background: rgba(255, 250, 240, 0.9);
+  color: #7a2f23;
+  line-height: 1.2;
+  transform: rotate(-12deg);
+}
+
+.passport-seal small {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.86cqw;
+  font-weight: 700;
+  letter-spacing: 0.15cqw;
+}
+
+.passport-seal b {
+  font-family: Cinzel, serif;
+  font-size: 2.34cqw;
+}
+
+.passport-seal span {
+  font-size: 0.94cqw;
+  font-weight: 700;
+}
+
+.passport-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3cqw;
+  padding-top: 0.47cqw;
+}
+
+.passport-screen .passport-info h2 {
+  color: #35230f;
+  font-family: 'Noto Serif KR', serif;
+  font-size: 2.5cqw;
+  line-height: 1.3;
+}
+
+.passport-screen .passport-info p {
+  color: #5a4328;
+  font-size: 1.17cqw;
+  line-height: 1.5;
+}
+
+.passport-screen .passport-cta {
+  flex-shrink: 0;
+  min-height: 0;
+  height: 4.4cqw;
+  border: 0.16cqw solid #e6c27a;
+  border-radius: 0.94cqw;
+  background: linear-gradient(180deg, #8c3a2b, #682319);
+  box-shadow: 0 0.47cqw 1.1cqw rgba(90, 30, 15, 0.35);
+  color: #fff2d8;
+  font: inherit;
+  font-size: 1.5cqw;
+  font-weight: 700;
+  letter-spacing: 0.08cqw;
+  cursor: pointer;
+}
+
+.passport-screen .passport-cta:hover,
+.passport-screen .passport-cta:focus-visible {
+  filter: brightness(1.12);
+}
+
+.passport-screen .passport-mrz {
+  overflow: hidden;
+  color: #6a5236;
+  font-family: 'Courier Prime', monospace;
+  font-size: 1cqw;
+  letter-spacing: 0.15cqw;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .passport-screen .passport-stamp {
+    transition: none;
+  }
+}
