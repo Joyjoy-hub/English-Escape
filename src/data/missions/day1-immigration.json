@@ -209,12 +209,12 @@
     "hotspots": [
       {
         "id": "wall-sign",
-        "label": "벽 안내판",
+        "label": "Information Board",
         "x": 18,
         "y": 36,
         "type": "read",
         "text": "Welcome to New Zealand. If you are here to study, please go to Desk 4. Have your passport ready before you speak to an officer.",
-        "question": "유학생은 몇 번 데스크로 가야 하나요?",
+        "question": "Which desk should the exchange student go to?",
         "choices": [
           { "id": "desk-2", "text": "Desk 2" },
           { "id": "desk-4", "text": "Desk 4" },
@@ -224,19 +224,19 @@
         "clueId": "desk",
         "clueValue": "4",
         "hints": [
-          "학생은 어느 데스크로 가면 되는지 묻고 있어요.",
-          "D로 시작해요.",
+          "Look for the desk number in the sentence about studying.",
+          "It starts with “Desk”.",
           "Desk 4"
         ]
       },
       {
         "id": "arrival-card",
-        "label": "입국신고서",
+        "label": "Arrival Card",
         "x": 42,
         "y": 58,
         "type": "read",
         "text": "New Zealand Arrival Card\nFamily name: Kim\nPurpose of visit: Study\nHow long will you stay? 3 months\nWhere will you be staying? A homestay in Auckland\nHelp card: If you need this paper, say, \"I'd like to fill out this form.\"",
-        "question": "신고서에 적힌 체류 기간은 얼마인가요?",
+        "question": "How long will the student stay?",
         "choices": [
           { "id": "stay-1", "text": "1 month" },
           { "id": "stay-3", "text": "3 months" },
@@ -246,19 +246,19 @@
         "clueId": "months",
         "clueValue": "3",
         "hints": [
-          "여기에 얼마나 머물 계획인지 묻고 있어요.",
-          "3으로 시작해요.",
+          "Find the line that asks “How long will you stay?”",
+          "It is a number of months.",
           "3 months"
         ]
       },
       {
         "id": "speaker",
-        "label": "안내방송",
+        "label": "Airport Announcement",
         "x": 78,
         "y": 28,
         "type": "listen",
         "text": "This is an airport announcement. Students, please keep your passport and arrival card ready. Your group number is 8. Wait until group 8 is called, then walk to the immigration desk.",
-        "question": "안내방송에서 말한 그룹 번호는 무엇인가요?",
+        "question": "What is the group number?",
         "choices": [
           { "id": "group-3", "text": "3" },
           { "id": "group-5", "text": "5" },
@@ -268,18 +268,18 @@
         "clueId": "group",
         "clueValue": "8",
         "hints": [
-          "방송에서 부른 조 번호를 묻고 있어요.",
-          "8로 시작해요.",
+          "Listen for the words “group number”.",
+          "The number is bigger than five.",
           "8"
         ]
       },
       {
         "id": "drawer",
-        "label": "서랍",
+        "label": "Locked Drawer",
         "x": 72,
         "y": 68,
         "type": "lock",
-        "prompt": "코드는 데스크 번호, 체류 개월 수, 그룹 번호를 차례로 이은 세 자리입니다.",
+        "prompt": "The code has three digits: the desk number, the months of stay, and the group number.",
         "answer": "438",
         "requires": ["desk", "months", "group"]
       }
@@ -392,7 +392,7 @@
       "backgroundImage": "/images/exit-bg.jpg",
       "announcement": {
         "title": "Airport Announcement",
-        "text": "Your exit is door seven.",
+        "text": "Attention, please. Passengers meeting their host families should use Exit 7. Passengers taking a taxi should use Exit 5, and those taking a bus should use Exit 9.",
         "speechLang": "en-NZ"
       },
       "keypadChoices": [5, 7, 9],

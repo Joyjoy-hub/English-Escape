@@ -34,15 +34,15 @@ export function LockModal({ hotspot, clues, onClose, onUnlock }: LockModalProps)
     event.preventDefault()
     if (!hotspot || !ready || solved) return
     if (code.length !== 3) {
-      setFeedback('세 자리 코드를 입력해 주세요.')
+      setFeedback('Enter a three-digit code.')
       return
     }
     if (code !== hotspot.answer) {
-      setFeedback('코드가 맞지 않아요. 단서를 다시 확인해 보세요.')
+      setFeedback('Wrong code. Check your clues again.')
       return
     }
     setSolved(true)
-    setFeedback('잠금이 풀렸어요.')
+    setFeedback('Unlocked!')
     onUnlock(hotspot.id)
   }
 
@@ -58,7 +58,7 @@ export function LockModal({ hotspot, clues, onClose, onUnlock }: LockModalProps)
         <header className="hotspot-modal-header">
           <h2 id="lock-modal-title">{hotspot.label}</h2>
           <button type="button" className="hotspot-modal-close" onClick={onClose}>
-            닫기
+            Close
           </button>
         </header>
         <div className="hotspot-modal-body">
@@ -66,7 +66,7 @@ export function LockModal({ hotspot, clues, onClose, onUnlock }: LockModalProps)
           {ready ? (
             <form onSubmit={submit}>
               <label className="hotspot-modal-code">
-                <span>세 자리 코드</span>
+                <span>Three-digit code</span>
                 <input
                   inputMode="numeric"
                   autoComplete="off"
@@ -80,12 +80,12 @@ export function LockModal({ hotspot, clues, onClose, onUnlock }: LockModalProps)
                 />
               </label>
               <button type="submit" className="hotspot-modal-action" disabled={solved}>
-                열기
+                Open
               </button>
             </form>
           ) : (
             <p className="hotspot-modal-feedback" role="status">
-              아직 단서가 부족해요
+              You need more clues.
             </p>
           )}
           {feedback ? (

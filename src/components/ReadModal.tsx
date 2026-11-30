@@ -31,12 +31,12 @@ export function ReadModal({ hotspot, onClose, onCollect }: ReadModalProps) {
     if (choiceId === hotspot.answer) {
       setSolved(true)
       setWrongId(null)
-      setFeedback(`얻은 단서: ${hotspot.clueValue}`)
+      setFeedback(`Correct! You found clue ${hotspot.clueValue}.`)
       onCollect(hotspot.clueId, hotspot.clueValue)
       return
     }
     setWrongId(choiceId)
-    setFeedback('지문과 다른 답이에요. 다시 읽어 보세요.')
+    setFeedback('Not quite. Try again!')
   }
 
   return createPortal(
@@ -51,13 +51,13 @@ export function ReadModal({ hotspot, onClose, onCollect }: ReadModalProps) {
         <header className="hotspot-modal-header">
           <h2 id="read-modal-title">{hotspot.label}</h2>
           <button type="button" className="hotspot-modal-close" onClick={onClose}>
-            닫기
+            Close
           </button>
         </header>
         <div className="hotspot-modal-body">
-          <p className="hotspot-modal-caption">지문</p>
+          <p className="hotspot-modal-caption">{hotspot.id === 'arrival-card' ? 'Document' : 'Notice'}</p>
           <p className="hotspot-modal-passage">{hotspot.text}</p>
-          <p className="hotspot-modal-caption">질문</p>
+          <p className="hotspot-modal-caption">Question</p>
           <p className="hotspot-modal-question">{hotspot.question}</p>
           <QuizHints key={hotspot.id} hints={hotspot.hints} />
           <div className="hotspot-modal-choices">
@@ -65,7 +65,13 @@ export function ReadModal({ hotspot, onClose, onCollect }: ReadModalProps) {
               <button
                 key={choice.id}
                 type="button"
-                className={choice.id === wrongId ? 'hotspot-modal-choice is-wrong' : 'hotspot-modal-choice'}
+                className={
+                  choice.id === wrongId
+                    ? 'hotspot-modal-choice is-wrong'
+                    : solved && choice.id === hotspot.answer
+                      ? 'hotspot-modal-choice is-correct'
+                      : 'hotspot-modal-choice'
+                }
                 disabled={solved}
                 onClick={() => choose(choice.id)}
               >

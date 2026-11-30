@@ -24,8 +24,8 @@ export function ObjectStubModal({ target, onClose }: ObjectStubModalProps) {
       >
         <header className="hotspot-modal-header">
           <h2 id="object-stub-title">{target.label}</h2>
-          <button type="button" className="hotspot-modal-close" onClick={onClose} aria-label="닫기">
-            ×
+          <button type="button" className="hotspot-modal-close" onClick={onClose} aria-label="Close">
+            Close
           </button>
         </header>
 

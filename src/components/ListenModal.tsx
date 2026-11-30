@@ -43,7 +43,7 @@ export function ListenModal({ hotspot, onClose, onCollect }: ListenModalProps) {
   function play() {
     if (!hotspot) return
     if (!speakEnglish(hotspot.text)) {
-      setSpeechError('이 브라우저에서는 음성을 재생할 수 없어요.')
+      setSpeechError('This browser cannot play the audio.')
     }
   }
 
@@ -52,12 +52,12 @@ export function ListenModal({ hotspot, onClose, onCollect }: ListenModalProps) {
     if (choiceId === hotspot.answer) {
       setSolved(true)
       setWrongId(null)
-      setFeedback(`얻은 단서: ${hotspot.clueValue}`)
+      setFeedback(`Correct! You found clue ${hotspot.clueValue}.`)
       onCollect(hotspot.clueId, hotspot.clueValue)
       return
     }
     setWrongId(choiceId)
-    setFeedback('방송과 다른 답이에요. 다시 들어 보세요.')
+    setFeedback('Not quite. Listen again!')
   }
 
   return createPortal(
@@ -72,19 +72,20 @@ export function ListenModal({ hotspot, onClose, onCollect }: ListenModalProps) {
         <header className="hotspot-modal-header">
           <h2 id="listen-modal-title">{hotspot.label}</h2>
           <button type="button" className="hotspot-modal-close" onClick={onClose}>
-            닫기
+            Close
           </button>
         </header>
         <div className="hotspot-modal-body">
+          <p className="hotspot-modal-caption">Announcement</p>
           <button type="button" className="hotspot-modal-action" onClick={play}>
-            듣기
+            ▶ Listen
           </button>
           {speechError ? (
             <p className="hotspot-modal-feedback" role="status">
               {speechError}
             </p>
           ) : null}
-          <p className="hotspot-modal-caption">질문</p>
+          <p className="hotspot-modal-caption">Question</p>
           <p className="hotspot-modal-question">{hotspot.question}</p>
           <QuizHints key={hotspot.id} hints={hotspot.hints} />
           <div className="hotspot-modal-choices">
@@ -92,7 +93,13 @@ export function ListenModal({ hotspot, onClose, onCollect }: ListenModalProps) {
               <button
                 key={choice.id}
                 type="button"
-                className={choice.id === wrongId ? 'hotspot-modal-choice is-wrong' : 'hotspot-modal-choice'}
+                className={
+                  choice.id === wrongId
+                    ? 'hotspot-modal-choice is-wrong'
+                    : solved && choice.id === hotspot.answer
+                      ? 'hotspot-modal-choice is-correct'
+                      : 'hotspot-modal-choice'
+                }
                 disabled={solved}
                 onClick={() => choose(choice.id)}
               >

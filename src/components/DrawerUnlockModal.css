@@ -185,3 +185,27 @@
     opacity: 1;
   }
 }
+/* —— 안내판 디자인 —— */
+.drawer-panel {
+  border: 2px solid #b98b4d;
+  border-radius: 25px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 620 48' preserveAspectRatio='none'%3E%3Cpath fill='%23d9ad72' fill-opacity='.35' d='M0 35Q130 55 270 34L380 8 420 30 470 2 540 34 620 20V48H0Z'/%3E%3C/svg%3E") bottom / 100% 48px no-repeat,
+    linear-gradient(135deg, #fffaf0, #faf3e6);
+  box-shadow: 0 12px 40px #0005;
+  color: #352116;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.drawer-panel-close {
+  border: 0;
+  border-radius: 12px;
+  background: #f0dfc7;
+}
+
+.drawer-panel-action {
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: #503522;
+  color: #fff8ed;
+}
