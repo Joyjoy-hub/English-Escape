@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>English Escape - 1 탐험</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#110c09;color:#fbf1dc;font-family:Georgia,serif}
+.stage{position:relative;width:min(100vw,calc(100vh * 16 / 9));aspect-ratio:16/9;container-type:inline-size}
+.bg{display:block;width:100%;height:100%}
+.obj{position:absolute;display:block;padding:0;border:0;background:none}
+.obj img{display:block;width:100%}
+button{font-family:inherit;cursor:pointer}
+button.obj{transition:transform .12s,filter .12s}
+button.obj:hover,button.obj:focus-visible,.obj.hint{outline:none;filter:drop-shadow(0 0 10px #ffc23d)}
+button.obj:active{transform:scale(.97)}
+.chip{position:absolute;top:2%;background:#2a1d14;color:#fbf1dc;border:2px solid #c9a15c;border-radius:30px;padding:.6cqw 1.4cqw;font-size:max(12px,1.3cqw)}
+.bag{position:absolute;left:1%;right:1%;bottom:0;height:11%;display:flex;align-items:center;gap:1cqw;padding:0 1.8cqw;background:#241912;border:2px solid #c9a15c;border-radius:12px;font-size:max(11px,1.3cqw)}
+.slot{width:4.2cqw;height:4.2cqw;display:grid;place-items:center;border:1px dashed #c9a15c;border-radius:8px;font-size:2cqw}
+.msg{margin-left:auto}
+dialog{width:min(520px,92vw);padding:24px;background:#f1e3c2;color:#2a1c12;border:6px solid #8a6a38;border-radius:12px;font-size:18px;line-height:1.6}
+dialog::backdrop{background:rgba(10,6,4,.7)}
+dialog button,dialog input{font:inherit;width:100%;min-height:48px;margin-top:10px;border:2px solid #8a6a38;border-radius:8px;background:#fff8e6;color:#2a1c12}
+dialog input{text-align:center;letter-spacing:10px;font-size:26px}
+.en{font-size:21px;white-space:pre-line}
+</style></head><body>
+<main class="stage">
+  <img class="bg" src="images/immigration-bg.jpg" alt="공항 입국심사 구역">
+  <button class="obj" id="sign" style="left:20.16%;top:7.22%;width:36.72%" aria-label="안내판 읽기"><img src="images/sign.png" alt=""></button>
+  <button class="obj" id="speaker" style="left:65.62%;top:8.89%;width:9.69%" aria-label="방송 듣기"><img src="images/speaker.png" alt=""></button>
+  <img class="obj" style="left:21.25%;top:67.08%;width:33.12%" src="images/counter.png" alt="">
+  <button class="obj" id="card" style="left:31.25%;top:54.03%;width:9.61%" aria-label="입국카드 읽기"><img src="images/card.png" alt=""></button>
+  <button class="obj" id="drawer" style="left:55.94%;top:49.03%;width:24.53%" aria-label="잠긴 서랍"><img src="images/drawer.png" alt=""></button>
+  <div class="chip" style="left:1.5%">ENGLISH ESCAPE</div>
+  <button class="chip" id="hint" style="right:11%">힌트</button>
+  <button class="chip" id="reset" style="right:1.5%">다시 시작</button>
+  <div class="bag"><span id="count"></span><span class="slot" id="s-desk"></span><span class="slot" id="s-months"></span><span class="slot" id="s-group"></span><span class="msg" id="msg" role="status"></span></div>
+</main>
+<dialog id="box"></dialog>
+<script>
+// 문구와 문제는 예시입니다. 게임에서는 기존 미션 데이터를 사용하세요.
+const quiz={
+  sign:{clue:'desk',value:'4',title:'NOTICE',text:'Arriving passengers:\nPlease go to Desk 4.',q:'Which desk should you go to?',opts:['Desk 2','Desk 4','Desk 14'],answer:1},
+  card:{clue:'months',value:'3',title:'ARRIVAL CARD',text:'Purpose of visit: Study\nLength of stay: 3 months',q:'How long is the stay?',opts:['Three days','Three weeks','Three months'],answer:2},
+  speaker:{clue:'group',value:'8',title:'ANNOUNCEMENT',say:'Group eight, please go to immigration.',q:'Which group is called?',opts:['Group 8','Group 18','Group 80'],answer:0}
+};
+const $=id=>document.getElementById(id), box=$('box');
+let found={}, open=false;
+function render(note){
+  ['desk','months','group'].forEach(k=>$('s-'+k).textContent=found[k]||'?');
+  const n=Object.keys(found).length;
+  $('count').textContent='단서 가방 '+n+'/3';
+  $('msg').textContent=note||(open?'서랍이 열렸어요':n===3?'단서를 모두 모았어요. 서랍을 여세요':'단서를 모아 서랍을 여세요');
+}
+function show(html){
+  box.innerHTML=html+'<p id="fb" role="status"></p><button id="close">닫기</button>';
+  if(!box.open)box.showModal();
+  $('close').onclick=()=>box.close();
+}
+box.addEventListener('close',()=>window.speechSynthesis&&speechSynthesis.cancel());
+function ask(id){
+  const d=quiz[id];
+  show('<h2>'+d.title+'</h2>'+(d.say?'<button id="play">▶ 방송 듣기</button><button id="script">방송 글로 보기</button>':'<p class="en">'+d.text+'</p>')+'<p>'+d.q+'</p>'+d.opts.map((o,i)=>'<button data-i="'+i+'">'+o+'</button>').join(''));
+  if(d.say){
+    $('play').onclick=()=>{if(!window.speechSynthesis){$('fb').textContent=d.say;return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(d.say);u.lang='en-NZ';u.rate=.85;speechSynthesis.speak(u)};
+    $('script').onclick=()=>$('fb').textContent=d.say;
+  }
+  box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
+    if(+b.dataset.i!==d.answer){$('fb').textContent='다시 한번 확인해 보세요.';return}
+    found[d.clue]=d.value;render();$('fb').textContent='정답! 단서 '+d.value+'을(를) 가방에 넣었어요.';
+  });
+}
+['sign','card','speaker'].forEach(id=>$(id).onclick=()=>ask(id));
+function talk(){show('<h2>서랍이 열렸어요</h2><p>여권과 입국 서류를 찾았습니다.</p><button id="go">James와 대화하기</button>');
+  $('go').onclick=()=>{ $('fb').textContent='여기서 2·3번 화면(대화)으로 연결합니다.'; };}
+$('drawer').onclick=()=>{
+  if(open)return talk();
+  if(Object.keys(found).length<3){show('<h2>잠긴 서랍</h2><p>세 자리 암호가 필요해요. 단서를 먼저 모두 찾아보세요.</p>');return}
+  show('<h2>잠긴 서랍</h2><p>안내판 · 입국카드 · 방송 순서</p><input id="code" inputmode="numeric" maxlength="3" aria-label="세 자리 암호"><button id="unlock">열기</button>');
+  $('unlock').onclick=()=>{if($('code').value==='438'){open=true;render();talk()}else $('fb').textContent='암호가 달라요.'};
+};
+$('hint').onclick=()=>{
+  const id=['sign','card','speaker'].find(i=>!found[quiz[i].clue])||'drawer';
+  $(id).classList.add('hint');setTimeout(()=>$(id).classList.remove('hint'),1800);render('빛나는 곳을 살펴보세요');
+};
+$('reset').onclick=()=>{found={};open=false;render()};
+render();
+</script>
+</body></html>
