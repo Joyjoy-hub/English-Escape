@@ -7,12 +7,14 @@
   justify-content: center;
   box-sizing: border-box;
   width: 100%;
+  min-height: 100dvh;
   min-height: 100svh;
   padding:
-    max(8px, env(safe-area-inset-top))
-    max(8px, env(safe-area-inset-right))
-    max(8px, env(safe-area-inset-bottom))
-    max(8px, env(safe-area-inset-left));
+    env(safe-area-inset-top)
+    env(safe-area-inset-right)
+    env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  background: #120c08;
 }
 
 .app-landscape-stage {
@@ -22,17 +24,13 @@
   container-name: landscape;
   /* fixed HUD·모달을 16:9 무대 안에 묶음 */
   transform: translateZ(0);
-  aspect-ratio: 16 / 9;
-  width: min(100%, calc((100svh - 16px) * 16 / 9));
-  height: min(calc(100svh - 16px), calc(100vw * 9 / 16));
-  max-width: 100%;
+  box-sizing: border-box;
   overflow: hidden;
-  border: 1px solid rgba(241, 212, 138, 0.28);
-  border-radius: 14px;
   background: #120c08;
-  box-shadow:
-    0 22px 50px rgba(0, 0, 0, 0.55),
-    inset 0 0 0 1px rgba(232, 198, 122, 0.1);
+  aspect-ratio: 16 / 9;
+  width: min(100vw, calc(100svh * 16 / 9), calc(100dvh * 16 / 9));
+  height: min(100svh, 100dvh, calc(100vw * 9 / 16));
+  max-width: 100%;
 }
 
 .app-route-outlet {
@@ -88,57 +86,20 @@
 
 /* —— 오프닝 —— */
 .app-landscape-stage .title-screen {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   width: 100%;
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  padding: clamp(10px, 3cqh, 20px) clamp(16px, 4cqw, 32px);
+  padding: 0;
 }
 
 .app-landscape-stage .title-bg {
-  object-position: center 38%;
+  object-position: center center;
 }
 
-.app-landscape-stage .title-main {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: min(100%, 440px);
-  gap: clamp(14px, 3cqh, 22px);
-}
-
-.app-landscape-stage .title-screen h1 {
-  font-size: clamp(22px, 8.5cqh, 38px);
-}
-
-.app-landscape-stage .title-slogan {
-  margin-top: 8px;
-  font-size: clamp(13px, 4cqh, 16px);
-}
-
-.app-landscape-stage .title-plaque-inner {
-  padding: 12px 14px 10px;
-}
-
-.app-landscape-stage .title-actions button {
-  min-height: 44px;
-  padding: 10px 14px;
-  font-size: clamp(14px, 4cqh, 16px);
-  letter-spacing: 0.16em;
-}
-
-.app-landscape-stage .title-plaque {
-  width: 100%;
-}
-
-.app-landscape-stage .title-actions {
-  width: 100%;
-  max-width: 440px;
+.app-landscape-stage .title-screen .start {
+  top: 63.2%;
+  width: min(48%, 620px);
 }
 
 /* —— 홈(지도) —— */
@@ -412,10 +373,6 @@
 }
 
 @media (max-width: 720px) {
-  .app-landscape-stage {
-    border-radius: 10px;
-  }
-
   .app-landscape-stage .place-screen,
   .app-landscape-stage .learn-screen {
     grid-template-columns: minmax(0, 1fr);
