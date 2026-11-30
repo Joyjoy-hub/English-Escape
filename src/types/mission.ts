@@ -80,6 +80,10 @@ export type SceneInteractable = HotspotBase & {
   clueSlotId: ClueId;
   /** 가로 넘김 패널 id (`scene.panels`) */
   panelId?: string;
+  /** 연결할 `scene.hotspots` id (read/listen/lock) */
+  hotspotId?: string;
+  /** info: 짧은 안내만, dialogue: 서랍 해제 후 심사관 대화 진입 */
+  action?: "info" | "dialogue";
 };
 
 export type ScenePanel = {

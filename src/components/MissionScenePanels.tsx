@@ -3,7 +3,9 @@ import { flushSync } from 'react-dom'
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, TransitionEvent } from 'react'
 
 import { MissionPanelPanLayer } from './MissionPanelPanLayer'
+import type { SceneSpot } from './MissionScene'
 import type { ScenePanel } from '../types/mission'
+import './MissionScene.css'
 import './MissionScenePanels.css'
 
 type MissionScenePanelsProps = {
@@ -14,6 +16,10 @@ type MissionScenePanelsProps = {
   showNav?: boolean
   /** 레퍼런스 JPG 상·하단 UI 잘라내기 */
   contentCrop?: boolean
+  spotsByPanelId?: Record<string, SceneSpot[]>
+  completedIds?: string[]
+  hintVisible?: boolean
+  onSpotClick?: (spot: SceneSpot) => void
 }
 
 type LoopedPanel = ScenePanel & { loopKey: string }
@@ -52,7 +58,12 @@ export function MissionScenePanels({
   onPanelIndexChange,
   showNav = true,
   contentCrop = false,
+  spotsByPanelId,
+  completedIds = [],
+  hintVisible = false,
+  onSpotClick,
 }: MissionScenePanelsProps) {
+  const completed = new Set(completedIds)
   const viewportRef = useRef<HTMLDivElement>(null)
   const virtualIndexRef = useRef(panels.length > 1 ? 1 : 0)
   const animatingRef = useRef(false)
@@ -213,6 +224,7 @@ export function MissionScenePanels({
 
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if ((event.target as HTMLElement).closest('.mission-panel-nav')) return
+    if ((event.target as HTMLElement).closest('.mission-spot')) return
     if (animatingRef.current || jumpingRef.current) return
 
     const panel = looped[virtualIndexRef.current]
@@ -293,7 +305,46 @@ export function MissionScenePanels({
                 offset={panelOffset(panel.id)}
                 baseOffset={contentCrop ? { x: 0, y: -8 } : undefined}
                 zoom={contentCrop ? 1.3 : 1.24}
-              />
+              >
+                {(spotsByPanelId?.[panel.id] ?? []).map((spot) => {
+                  const done = completed.has(spot.id)
+                  const hasArea = Boolean(spot.w && spot.h)
+                  return (
+                    <button
+                      key={spot.id}
+                      type="button"
+                      className={[
+                        'mission-spot',
+                        hasArea ? 'has-area' : '',
+                        done ? 'is-done' : '',
+                        hintVisible && !done ? 'is-hint' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      style={{
+                        left: `${spot.x}%`,
+                        top: `${spot.y}%`,
+                        ...(hasArea
+                          ? {
+                              width: `${spot.w}%`,
+                              height: `${spot.h}%`,
+                            }
+                          : undefined),
+                      }}
+                      aria-label={done ? `${spot.label} 완료` : `${spot.label} 살펴보기`}
+                      onPointerDown={(pointerEvent) => pointerEvent.stopPropagation()}
+                      onClick={() => onSpotClick?.(spot)}
+                    >
+                      <span className="mission-spot-pulse" aria-hidden="true" />
+                      {hasArea ? (
+                        <span className="mission-spot-label" aria-hidden="true">
+                          {spot.label}
+                        </span>
+                      ) : null}
+                    </button>
+                  )
+                })}
+              </MissionPanelPanLayer>
             </div>
           )
         })}

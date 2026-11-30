@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router'
 
-import { ClueDockBar } from '../components/ClueDockBar'
+import { getAppPortalRoot } from '../appPortal'
 import { ClueInventory } from '../components/ClueInventory'
 import { ExploreSettingsModal } from '../components/ExploreSettingsModal'
 import { DeparturePuzzleModal } from '../components/departure/DeparturePuzzleModal'
@@ -48,21 +49,75 @@ type GalleryExploreProps = {
 
 function GalleryExplore({ mission }: GalleryExploreProps) {
   const clues = useGameStore((state) => state.clues)
+  const unlockedLockIds = useGameStore((state) => state.unlockedLockIds)
+  const collectClue = useGameStore((state) => state.collectClue)
+  const unlockLock = useGameStore((state) => state.unlockLock)
+  const useHint = useGameStore((state) => state.useHint)
   const goToStep = useGameStore((state) => state.goToStep)
   const navigate = useNavigate()
   const panels = mission.scene.panels ?? []
   const interactables = mission.scene.interactables ?? []
+  const hotspots = mission.scene.hotspots
+
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [kitOpen, setKitOpen] = useState(false)
+  const [activeHotspot, setActiveHotspot] = useState<Hotspot | null>(null)
+  const [infoModal, setInfoModal] = useState<{ title: string; message: string } | null>(null)
+  const [hintVisible, setHintVisible] = useState(false)
+
+  const drawerOpen = unlockedLockIds.includes(mission.exit.requiredLockId)
 
   const clueSlots = useMemo(
-    () =>
-      mission.exit.requiredClueIds.map((clueId) => {
-        const object = interactables.find((item) => item.clueSlotId === clueId)
-        return { id: clueId, label: object?.label ?? clueId }
-      }),
-    [interactables, mission.exit.requiredClueIds],
+    () => [
+      { id: 'desk', label: '벽 안내판' },
+      { id: 'months', label: '입국신고서' },
+      { id: 'group', label: '안내방송' },
+    ],
+    [],
   )
+
+  const spotsByPanelId = useMemo(() => {
+    const map: Record<string, SceneSpot[]> = {}
+    for (const item of interactables) {
+      if (!item.panelId) continue
+      if (item.action === 'dialogue' && !drawerOpen) continue
+      map[item.panelId] ??= []
+      map[item.panelId].push({
+        id: item.id,
+        label: item.label,
+        x: item.x,
+        y: item.y,
+        w: item.w,
+        h: item.h,
+      })
+    }
+    return map
+  }, [drawerOpen, interactables])
+
+  const completedIds = useMemo(
+    () =>
+      interactables
+        .filter((item) => {
+          if (item.action === 'dialogue') return false
+          if (item.hotspotId) {
+            const hotspot = hotspots.find((h) => h.id === item.hotspotId)
+            if (!hotspot) return false
+            if (hotspot.type === 'lock') return unlockedLockIds.includes(hotspot.id)
+            if (hotspot.type === 'read' || hotspot.type === 'listen') {
+              return clues.some((clue) => clue.id === hotspot.clueId)
+            }
+          }
+          return false
+        })
+        .map((item) => item.id),
+    [clues, hotspots, interactables, unlockedLockIds],
+  )
+
+  useEffect(() => {
+    if (!hintVisible) return
+    const timer = window.setTimeout(() => setHintVisible(false), 3200)
+    return () => window.clearTimeout(timer)
+  }, [hintVisible])
 
   function goBackToLearn() {
     goToStep('learn')
@@ -71,30 +126,89 @@ function GalleryExplore({ mission }: GalleryExploreProps) {
     }
   }
 
+  function goToDialogue() {
+    goToStep('dialogue')
+    if (useGameStore.getState().step === 'dialogue') {
+      navigate('/dialogue')
+    }
+  }
+
+  function showSearchHint() {
+    useHint()
+    setHintVisible(true)
+  }
+
+  function handleSpotClick(spot: SceneSpot) {
+    const object = interactables.find((item) => item.id === spot.id)
+    if (!object) return
+
+    if (object.action === 'info') {
+      setInfoModal({ title: object.stubTitle, message: object.stubMessage })
+      return
+    }
+
+    if (object.action === 'dialogue') {
+      if (drawerOpen) goToDialogue()
+      return
+    }
+
+    if (object.hotspotId) {
+      const hotspot = hotspots.find((item) => item.id === object.hotspotId) ?? null
+      setActiveHotspot(hotspot)
+    }
+  }
+
   return (
     <div className="explore-screen explore-screen--gallery">
       <div className="explore-stage-16x9">
-      <MissionScenePanels panels={panels} contentCrop />
-      <header className="explore-gallery-hud">
-        <button type="button" className="explore-back explore-back--ghost" aria-label="이전 화면으로" onClick={goBackToLearn}>
-          ←
-        </button>
-        <button
-          type="button"
-          className="explore-settings-button explore-settings-button--gallery"
-          aria-label="설정"
-          onClick={() => setSettingsOpen(true)}
-        >
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7">
-            <circle cx="12" cy="12" r="3" />
-            <path
-              d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"
-              strokeLinecap="round"
-            />
-          </svg>
-        </button>
-      </header>
-      <ClueDockBar clues={clues} slots={clueSlots} />
+        <MissionScenePanels
+          panels={panels}
+          contentCrop
+          spotsByPanelId={spotsByPanelId}
+          completedIds={completedIds}
+          hintVisible={hintVisible}
+          onSpotClick={handleSpotClick}
+        />
+        <header className="explore-gallery-hud">
+          <button
+            type="button"
+            className="explore-back explore-back--ghost"
+            aria-label="이전 화면으로"
+            onClick={goBackToLearn}
+          >
+            ←
+          </button>
+          <div className="explore-gallery-hud-actions">
+            <button type="button" className="explore-hint-button explore-hint-button--gallery" onClick={showSearchHint}>
+              수상한 곳 비추기
+            </button>
+            <button
+              type="button"
+              className="explore-settings-button explore-settings-button--gallery"
+              aria-label="설정"
+              onClick={() => setSettingsOpen(true)}
+            >
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7">
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        {drawerOpen ? (
+          <section className="explore-call explore-call--gallery" aria-live="polite">
+            <p>서랍이 열렸어요. 심사관이 부르고 있어요!</p>
+            <button type="button" onClick={goToDialogue}>
+              대화하러 가기
+            </button>
+          </section>
+        ) : null}
+
+        <ClueInventory clues={clues} slots={clueSlots} />
       </div>
       <SurvivalKitModal isOpen={kitOpen} onClose={() => setKitOpen(false)} />
       <ExploreSettingsModal
@@ -105,7 +219,59 @@ function GalleryExplore({ mission }: GalleryExploreProps) {
           setKitOpen(true)
         }}
       />
+      <ReadModal
+        hotspot={activeHotspot?.type === 'read' ? activeHotspot : null}
+        onClose={() => setActiveHotspot(null)}
+        onCollect={collectClue}
+      />
+      <ListenModal
+        hotspot={activeHotspot?.type === 'listen' ? activeHotspot : null}
+        onClose={() => setActiveHotspot(null)}
+        onCollect={collectClue}
+      />
+      <LockModal
+        hotspot={activeHotspot?.type === 'lock' ? activeHotspot : null}
+        clues={clues}
+        onClose={() => setActiveHotspot(null)}
+        onUnlock={unlockLock}
+      />
+      <ExploreInfoModal info={infoModal} onClose={() => setInfoModal(null)} />
     </div>
+  )
+}
+
+type ExploreInfoModalProps = {
+  info: { title: string; message: string } | null
+  onClose: () => void
+}
+
+function ExploreInfoModal({ info, onClose }: ExploreInfoModalProps) {
+  if (!info) return null
+
+  return createPortal(
+    <div className="hotspot-modal-backdrop" role="presentation" onClick={onClose}>
+      <div
+        className="hotspot-modal-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="explore-info-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <header className="hotspot-modal-header">
+          <h2 id="explore-info-title">{info.title}</h2>
+          <button type="button" className="hotspot-modal-close" onClick={onClose} aria-label="닫기">
+            ×
+          </button>
+        </header>
+        <div className="hotspot-modal-body">
+          <p className="hotspot-modal-passage">{info.message}</p>
+        </div>
+        <button type="button" className="hotspot-modal-action" onClick={onClose}>
+          돌아가기
+        </button>
+      </div>
+    </div>,
+    getAppPortalRoot(),
   )
 }
 
