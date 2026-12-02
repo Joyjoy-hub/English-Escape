@@ -84,7 +84,7 @@ function clearLocalUserData(): void {
     step: 'intro',
     clues: [],
     unlockedLockIds: [],
-    slots: { purpose: false, duration: false, lodging: false },
+    slots: { purpose: false, duration: false, lodging: false, declare: false },
     mistakes: [],
     hintCount: 0,
   })

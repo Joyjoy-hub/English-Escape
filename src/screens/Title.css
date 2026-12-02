@@ -50,12 +50,13 @@
 
 /* 설정 아이콘 — Start 버튼과 같은 hover/active */
 .title-settings {
+  position: relative;
   pointer-events: auto;
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  width: clamp(40px, 3.5cqw, 48px);
-  height: clamp(40px, 3.5cqw, 48px);
+  width: clamp(34px, 3cqw, 40px);
+  height: clamp(34px, 3cqw, 40px);
   min-height: 0;
   padding: 0;
   border: 1px solid rgba(232, 198, 122, 0.7);
@@ -71,6 +72,17 @@
     transform 0.2s ease,
     filter 0.2s ease,
     box-shadow 0.2s ease;
+}
+
+.title-login-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #6fc58f;
+  box-shadow: 0 0 5px rgba(111, 197, 143, 0.5);
 }
 
 .title-settings-icon {

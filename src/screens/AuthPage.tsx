@@ -60,8 +60,25 @@ export function AuthPage() {
 
   return (
     <main className="auth-screen">
-      <p className="page-kicker">English Escape</p>
-      <h1>계정</h1>
+      <Link className="auth-home" to="/" aria-label="오프닝으로" title="오프닝으로">
+        <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden="true">
+          <path
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M3 11.5 12 4l9 7.5M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10"
+          />
+        </svg>
+      </Link>
+      <div className="auth-card">
+        <header className="auth-card-head">
+          <p className="auth-kicker">English Escape</p>
+          <h1>My Account</h1>
+          <p className="auth-sub">계정</p>
+        </header>
+        <div className="auth-card-body">
 
       {ready && user ? (
         <section className="auth-session" aria-live="polite">
@@ -75,9 +92,6 @@ export function AuthPage() {
           <button type="button" className="auth-submit" disabled={pending} onClick={onLogout}>
             로그아웃
           </button>
-          <Link className="auth-back" to="/">
-            오프닝으로
-          </Link>
         </section>
       ) : (
         <>
@@ -156,12 +170,10 @@ export function AuthPage() {
               로그인할 수 있어요.
             </p>
           ) : null}
-
-          <Link className="auth-back" to="/">
-            오프닝으로
-          </Link>
         </>
       )}
+        </div>
+      </div>
     </main>
   )
 }

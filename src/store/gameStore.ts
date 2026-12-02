@@ -44,7 +44,7 @@ type GameActions = {
 type GameStore = GameState & GameActions
 
 function emptySlots(): SlotProgress {
-  return { purpose: false, duration: false, lodging: false }
+  return { purpose: false, duration: false, lodging: false, declare: false }
 }
 
 function freshProgress(): Omit<GameState, 'mission'> {

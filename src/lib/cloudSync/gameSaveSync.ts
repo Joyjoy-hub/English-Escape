@@ -2,6 +2,7 @@ import { missions } from '../../data/missions'
 import { resolveMission } from '../../data/missions/resolveMission'
 import type { GameSaveRow } from '../../types/supabaseDatabase'
 import { useGameStore } from '../../store/gameStore'
+import type { SlotProgress } from '../../store/gameStore'
 import { getSupabaseClient } from '../supabaseClient'
 
 export async function fetchLatestGameSave(userId: string): Promise<{
@@ -36,7 +37,7 @@ export function applyGameSaveRow(row: GameSaveRow): boolean {
     step: row.step,
     clues: row.clues ?? [],
     unlockedLockIds: row.unlocked_lock_ids ?? [],
-    slots: row.slots ?? { purpose: false, duration: false, lodging: false },
+    slots: { purpose: false, duration: false, lodging: false, declare: false, ...(row.slots as Partial<SlotProgress> | null) },
     mistakes: row.mistakes ?? [],
     hintCount: row.hint_count ?? 0,
   })

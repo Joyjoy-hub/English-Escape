@@ -36,7 +36,7 @@ const MEMOS: Record<MemoStage, { steps: Pair[]; tipTitle?: Pair; tips?: Pair[] }
     steps: [
       { en: 'Find three clues', ko: '안내판 · 입국신고서 · 안내방송' },
       { en: 'Open the drawer', ko: '잠긴 서랍에서 여권 찾기' },
-      { en: 'Talk to the officer', ko: '방문 목적 · 체류 기간 · 숙소 말하기' },
+      { en: 'Talk to the officer', ko: '방문 목적 · 체류 기간 · 숙소 · 짐 신고' },
     ],
   },
   talk: {
@@ -44,6 +44,7 @@ const MEMOS: Record<MemoStage, { steps: Pair[]; tipTitle?: Pair; tips?: Pair[] }
       { en: 'Say why you are here', ko: '방문 목적 말하기' },
       { en: 'Say how long you will stay', ko: '체류 기간 말하기' },
       { en: 'Say where you will stay', ko: '숙소 말하기' },
+      { en: 'Declare what you brought', ko: '가져온 물건 신고하기' },
     ],
     tipTitle: { en: 'Not sure?', ko: '잘 못 들었을 때' },
     tips: [{ en: 'Could you say that again?', ko: '다시 한 번 말해 주시겠어요?' }],

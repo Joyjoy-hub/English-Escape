@@ -124,7 +124,7 @@ export type Scene = {
   hotspots: Hotspot[];
 };
 
-export type DialogueSlotId = "purpose" | "duration" | "lodging";
+export type DialogueSlotId = "purpose" | "duration" | "lodging" | "declare";
 
 export type DialogueSlot = {
   id: DialogueSlotId;

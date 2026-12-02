@@ -291,7 +291,8 @@
     "slots": [
       { "id": "purpose", "label": "Purpose" },
       { "id": "duration", "label": "Length of stay" },
-      { "id": "lodging", "label": "Accommodation" }
+      { "id": "lodging", "label": "Accommodation" },
+      { "id": "declare", "label": "Declare" }
     ],
     "turns": [
       {
@@ -378,6 +379,35 @@
             "slot": "lodging",
             "quality": "wrong",
             "naturalVersion": "I'll be staying at a homestay in Auckland."
+          }
+        ]
+      },
+      {
+        "id": "ask-declare",
+        "npcText": "Are you bringing any food, plants, or hiking gear?",
+        "reply": "Thank you for telling me. Let me check them for you.",
+        "hint": "Start with: Yes, I have … I'd like to declare them.",
+        "choices": [
+          {
+            "id": "declare-good",
+            "text": "Yes, I have hiking boots. I'd like to declare them.",
+            "slot": "declare",
+            "quality": "good",
+            "naturalVersion": "Yes, I have hiking boots. I'd like to declare them."
+          },
+          {
+            "id": "declare-awkward",
+            "text": "My boots are very tall and very big.",
+            "slot": "declare",
+            "quality": "awkward",
+            "naturalVersion": "Yes, I have hiking boots. I'd like to declare them."
+          },
+          {
+            "id": "declare-wrong",
+            "text": "No, I will hide them in my bag.",
+            "slot": "declare",
+            "quality": "wrong",
+            "naturalVersion": "Yes, I have hiking boots. I'd like to declare them."
           }
         ]
       }
