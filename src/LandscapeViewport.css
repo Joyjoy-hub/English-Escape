@@ -97,11 +97,6 @@
   object-position: center center;
 }
 
-.app-landscape-stage .title-screen .start {
-  top: 63.2%;
-  width: min(48%, 620px);
-}
-
 /* —— 홈(지도) —— */
 .app-landscape-stage .dest-screen {
   width: 100%;

@@ -22,9 +22,9 @@
 .title-topbar {
   position: absolute;
   z-index: 3;
-  top: max(8px, env(safe-area-inset-top));
-  right: max(10px, env(safe-area-inset-right));
-  left: max(10px, env(safe-area-inset-left));
+  top: max(16px, env(safe-area-inset-top));
+  right: max(20px, env(safe-area-inset-right));
+  left: max(20px, env(safe-area-inset-left));
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -53,8 +53,11 @@
   pointer-events: auto;
   display: grid;
   place-items: center;
-  width: clamp(40px, 6.5cqw, 48px);
-  height: clamp(40px, 6.5cqw, 48px);
+  box-sizing: border-box;
+  width: clamp(40px, 3.5cqw, 48px);
+  height: clamp(40px, 3.5cqw, 48px);
+  min-height: 0;
+  padding: 0;
   border: 1px solid rgba(232, 198, 122, 0.7);
   border-radius: 999px;
   background: radial-gradient(circle at 30% 25%, rgba(243, 212, 138, 0.5), rgba(26, 16, 8, 0.88));
@@ -97,17 +100,103 @@
   outline-offset: 3px;
 }
 
-/* index.html 프로토타입 .start 와 동일 */
-.title-screen .start {
+/* 오프닝 D · 금색 라인. --u = 1256×715 시안의 1px */
+.title-art {
   position: absolute;
   z-index: 2;
-  left: 50%;
-  top: 63.5%;
-  transform: translate(-50%, -50%) translateZ(0);
-  width: min(48%, 620px);
+  top: 50%;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1256 / 715;
+  transform: translateY(-50%);
+  container-type: inline-size;
+}
+
+.title-art > * {
+  --u: calc(100cqw / 1256);
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.title-shade {
+  left: calc(262 * var(--u));
+  top: calc(332 * var(--u));
+  width: calc(720 * var(--u));
+  height: calc(270 * var(--u));
+  background: radial-gradient(ellipse closest-side, rgba(14, 9, 6, 0.9) 58%, rgba(14, 9, 6, 0) 100%);
+  pointer-events: none;
+}
+
+.title-art .title-tagline,
+.title-art .title-motto {
+  left: calc(322 * var(--u));
+  width: calc(600 * var(--u));
+  color: #f1dcae;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.title-art .title-tagline {
+  top: calc(366 * var(--u));
+  font-family: Cinzel, 'Times New Roman', serif;
+  font-size: calc(18 * var(--u));
+  font-weight: 600;
+  line-height: calc(26 * var(--u));
+  letter-spacing: calc(1.6 * var(--u));
+}
+
+.title-divider {
+  left: calc(502 * var(--u));
+  top: calc(408 * var(--u));
+  width: calc(240 * var(--u));
+  height: calc(8 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+}
+
+.title-divider span {
+  flex: 1;
+  height: 1px;
+  background: #c9a15a;
+}
+
+.title-divider i {
+  width: calc(8 * var(--u));
+  height: calc(8 * var(--u));
+  background: #e6c27a;
+  transform: rotate(45deg);
+}
+
+.title-art .title-motto {
+  top: calc(428 * var(--u));
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: calc(22 * var(--u));
+  font-style: italic;
+  font-weight: 600;
+  line-height: calc(30 * var(--u));
+}
+
+.title-art .start {
+  left: calc(442 * var(--u));
+  top: calc(486 * var(--u));
+  width: calc(360 * var(--u));
+  height: calc(70 * var(--u));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(14 * var(--u));
   padding: 0;
-  border: none;
-  background: transparent;
+  border: max(3px, calc(4 * var(--u))) double #e6c27a;
+  border-radius: 999px;
+  background: rgba(14, 9, 6, 0.72);
+  color: #f6dfab;
+  font-family: Cinzel, 'Times New Roman', serif;
+  font-size: calc(20 * var(--u));
+  font-weight: 700;
+  letter-spacing: calc(1.2 * var(--u));
+  white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
   transition:
@@ -115,28 +204,25 @@
     filter 0.2s ease;
 }
 
-.title-screen .start .start-art {
-  display: block;
-  width: 100%;
-  height: auto;
-  pointer-events: none;
-  user-select: none;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-  image-rendering: auto;
+.start-plane {
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  flex-shrink: 0;
+  color: #e6c27a;
+  transform: rotate(90deg);
 }
 
-.title-screen .start:hover {
-  transform: translate(-50%, -50%) translateZ(0) scale(1.03);
-  filter: brightness(1.06) drop-shadow(0 6px 18px rgba(0, 0, 0, 0.32));
+.title-art .start:hover {
+  transform: scale(1.03);
+  filter: brightness(1.12) drop-shadow(0 6px 18px rgba(0, 0, 0, 0.32));
 }
 
-.title-screen .start:active {
-  transform: translate(-50%, -50%) translateZ(0) scale(0.98);
+.title-art .start:active {
+  transform: scale(0.98);
   filter: brightness(0.96);
 }
 
-.title-screen .start:focus-visible {
+.title-art .start:focus-visible {
   outline: 2px solid rgba(243, 212, 138, 0.95);
   outline-offset: 4px;
 }

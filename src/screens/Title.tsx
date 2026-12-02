@@ -10,11 +10,7 @@ export function Title() {
 
   return (
     <main className="title-screen">
-      <img
-        className="title-bg"
-        src="/images/background.jpg"
-        alt="English Escape — A world of adventure awaits. Your journey. Your challenge."
-      />
+      <img className="title-bg" src="/images/opening-bg.jpg" alt="English Escape" />
       <div className="title-topbar">
         {ready && user ? (
           <span className="title-auth-email" title={user.email ?? ''}>
@@ -36,18 +32,26 @@ export function Title() {
           </svg>
         </Link>
       </div>
-      <button type="button" className="start" onClick={() => navigate('/home')}>
-        <img
-          className="start-art"
-          src="/images/start-button@2x.png"
-          srcSet="/images/start-button.png 396w, /images/start-button@2x.png 792w, /images/start-button@3x.png 1188w"
-          sizes="(min-width: 768px) 620px, 46vw"
-          width={792}
-          height={156}
-          alt="Start your journey"
-          decoding="async"
-        />
-      </button>
+      {/* 배경 그림과 같은 비율의 틀. 안의 위치는 1256×715 기준 */}
+      <div className="title-art">
+        <div className="title-shade" aria-hidden="true" />
+        <p className="title-tagline">A WORLD OF ADVENTURE AWAITS</p>
+        <div className="title-divider" aria-hidden="true">
+          <span />
+          <i />
+          <span />
+        </div>
+        <p className="title-motto">Your journey. Your challenge.</p>
+        <button type="button" className="start" onClick={() => navigate('/home')}>
+          START YOUR JOURNEY
+          <svg className="start-plane" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"
+            />
+          </svg>
+        </button>
+      </div>
     </main>
   )
 }

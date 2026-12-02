@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 
 import type { Destination } from '../../types/mission'
+import { CountryAnimal } from './CountryAnimal'
 import './PassportSelect.css'
 import './PlaceSelect.css'
 
@@ -16,7 +17,7 @@ const PLACES = [
   { id: 'bank', name: 'Bank', ink: '#44506b', tilt: -2, blurb: 'Open an account and exchange money.', tip: 'Look for the kiwi bird on the one-dollar coin!', photo: null, icon: 'M3 9l9-5 9 5zM5 10v8M10 10v8M14 10v8M19 10v8M3 20h18' },
 ]
 
-/** 키위새가 건네는 나라별 인사말. 키는 나라의 영어 이름입니다. */
+/** 대표 동물이 건네는 나라별 인사말. 키는 나라의 영어 이름입니다. */
 const GREETINGS: Record<string, string> = {
   'New Zealand': 'Kia ora!',
   Australia: 'G’day!',
@@ -25,23 +26,6 @@ const GREETINGS: Record<string, string> = {
   Canada: 'Hello! Bonjour!',
   Ireland: 'Dia dhuit!',
   Singapore: 'Hello lah!',
-}
-
-/** 문화 팁 옆의 작은 키위새 그림 */
-function KiwiBird() {
-  return (
-    <svg className="visa-kiwi" viewBox="0 0 64 64" aria-hidden="true">
-      <ellipse cx="32" cy="58" rx="20" ry="3.5" fill="rgba(80,50,20,0.18)" />
-      <path d="M24 47v9m-4 0h8M38 47v9m-4 0h8" stroke="#c98a3d" strokeWidth="3" strokeLinecap="round" fill="none" />
-      <ellipse cx="27" cy="33" rx="21" ry="17" fill="#8a5a36" />
-      <circle cx="40" cy="23" r="12" fill="#9c6a42" />
-      <path d="M49 26Q58 31 62 45Q53 38 46 32Z" fill="#e3b071" />
-      <circle cx="43" cy="20" r="2.6" fill="#2b1b10" />
-      <circle cx="44" cy="19" r="0.9" fill="#fff" />
-      <ellipse cx="39" cy="27" rx="3.2" ry="2" fill="#e58b7b" />
-      <path d="M13 31q5 7 14 6M15 39q5 5 12 4" stroke="#6d4426" strokeWidth="2" strokeLinecap="round" fill="none" />
-    </svg>
-  )
 }
 
 type PlaceSelectProps = {
@@ -122,10 +106,10 @@ export function PlaceSelect({ countryName, places, isOpen, onBack, onConfirm }: 
               <p>{current.blurb}</p>
             </div>
             <div className="visa-tip">
-              <KiwiBird />
+              <CountryAnimal countryName={countryName} />
               <strong className="visa-greeting">{GREETINGS[countryName] ?? 'Hello!'}</strong>
               <div>
-                <span>Kiwi tip</span>
+                <span>Tip</span>
                 <p>{countryName === 'New Zealand' ? current.tip : 'Culture tips for this country are coming soon!'}</p>
               </div>
             </div>

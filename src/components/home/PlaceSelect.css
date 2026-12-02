@@ -161,13 +161,13 @@
   background: rgba(255, 250, 240, 0.7);
 }
 
-.visa-kiwi {
+.visa-animal {
   flex-shrink: 0;
   width: 4.4cqw;
   height: 4.4cqw;
 }
 
-/* 키위새 옆 말풍선 인사 */
+/* 대표 동물 옆 말풍선 인사 */
 .visa-greeting {
   position: relative;
   flex-shrink: 0;
