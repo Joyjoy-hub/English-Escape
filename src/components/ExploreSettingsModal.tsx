@@ -42,12 +42,10 @@ function ToggleRow({ id, label, description, checked, onChange }: ToggleRowProps
 export function ExploreSettingsModal({ isOpen, onClose, onOpenSurvivalKit }: ExploreSettingsModalProps) {
   const soundEnabled = useSettingsStore((state) => state.soundEnabled)
   const musicEnabled = useSettingsStore((state) => state.musicEnabled)
-  const subtitlesEnabled = useSettingsStore((state) => state.subtitlesEnabled)
-  const hintSoundEnabled = useSettingsStore((state) => state.hintSoundEnabled)
   const setSoundEnabled = useSettingsStore((state) => state.setSoundEnabled)
   const setMusicEnabled = useSettingsStore((state) => state.setMusicEnabled)
-  const setSubtitlesEnabled = useSettingsStore((state) => state.setSubtitlesEnabled)
-  const setHintSoundEnabled = useSettingsStore((state) => state.setHintSoundEnabled)
+  const voiceVolume = useSettingsStore((state) => state.voiceVolume)
+  const setVoiceVolume = useSettingsStore((state) => state.setVoiceVolume)
   const resetSettings = useSettingsStore((state) => state.resetSettings)
 
   if (!isOpen) return null
@@ -90,20 +88,22 @@ export function ExploreSettingsModal({ isOpen, onClose, onOpenSurvivalKit }: Exp
             checked={musicEnabled}
             onChange={setMusicEnabled}
           />
-          <ToggleRow
-            id="setting-subtitles"
-            label="자막"
-            description="영어 대사·안내 한글 자막"
-            checked={subtitlesEnabled}
-            onChange={setSubtitlesEnabled}
-          />
-          <ToggleRow
-            id="setting-hint-sound"
-            label="힌트 알림음"
-            description="단서·힌트 표시 시 짧은 소리"
-            checked={hintSoundEnabled}
-            onChange={setHintSoundEnabled}
-          />
+          <label className="explore-settings-row explore-settings-row--slider" htmlFor="setting-voice-volume">
+            <span className="explore-settings-copy">
+              <strong>음성 크기</strong>
+              <small>영어를 읽어 주는 목소리 크기</small>
+            </span>
+            <input
+              id="setting-voice-volume"
+              className="explore-settings-range"
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={Math.round(voiceVolume * 100)}
+              onChange={(event) => setVoiceVolume(Number(event.target.value) / 100)}
+            />
+          </label>
         </div>
 
         <footer className="explore-settings-footer">

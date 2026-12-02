@@ -6,6 +6,8 @@ type SettingsState = {
   musicEnabled: boolean
   subtitlesEnabled: boolean
   hintSoundEnabled: boolean
+  /** 영어 읽어 주는 목소리(James·Liam 등) 크기. 0~1 */
+  voiceVolume: number
 }
 
 type SettingsActions = {
@@ -13,6 +15,7 @@ type SettingsActions = {
   setMusicEnabled: (enabled: boolean) => void
   setSubtitlesEnabled: (enabled: boolean) => void
   setHintSoundEnabled: (enabled: boolean) => void
+  setVoiceVolume: (volume: number) => void
   resetSettings: () => void
 }
 
@@ -23,6 +26,7 @@ const defaults: SettingsState = {
   musicEnabled: true,
   subtitlesEnabled: true,
   hintSoundEnabled: true,
+  voiceVolume: 0.7,
 }
 
 export const useSettingsStore = create<SettingsStore>()(
@@ -34,6 +38,7 @@ export const useSettingsStore = create<SettingsStore>()(
       setMusicEnabled: (musicEnabled) => set({ musicEnabled }),
       setSubtitlesEnabled: (subtitlesEnabled) => set({ subtitlesEnabled }),
       setHintSoundEnabled: (hintSoundEnabled) => set({ hintSoundEnabled }),
+      setVoiceVolume: (volume) => set({ voiceVolume: Math.min(1, Math.max(0, volume)) }),
       resetSettings: () => set(defaults),
     }),
     {

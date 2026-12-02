@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router'
 
 import { AuthInitializer } from './components/AuthInitializer'
 import { InputBlocker } from './components/InputBlocker'
+import { MusicScene } from './components/MusicScene'
 import { PageTransitionOverlay } from './components/PageTransitionOverlay'
 import { StepGuard } from './components/StepGuard'
 import { DialoguePage } from './pages/DialoguePage'
@@ -24,6 +25,7 @@ export default function App() {
     <AuthInitializer>
     <PageTransitionOverlay />
     <InputBlocker />
+    <MusicScene />
     <StepGuard>
       <div className="app-landscape-root">
         <div id="app-landscape-stage" className="app-landscape-stage">

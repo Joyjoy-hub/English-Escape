@@ -5,6 +5,8 @@ import { BrowserRouter } from 'react-router'
 import App from './App.tsx'
 import { runDevSupabaseConnectionCheck } from './lib/runDevSupabaseConnectionCheck'
 import './index.css'
+import './lib/bgm'
+import './lib/sfx'
 
 runDevSupabaseConnectionCheck()
 

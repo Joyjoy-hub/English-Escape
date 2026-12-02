@@ -12,6 +12,7 @@ import { HudHintButton, HudSettingsButton } from '../components/MissionHudIconBu
 import { SurvivalKitModal } from '../components/SurvivalKitModal'
 import { day1Mission } from '../data/missions/day1'
 import { resolveMission } from '../data/missions/resolveMission'
+import { playSfx } from '../lib/sfx'
 import { collectExitImageUrls, doorZoomCenter } from '../lib/exitScene'
 import { preloadImages, runPageTransition } from '../store/pageTransitionStore'
 import { useGameStore } from '../store/gameStore'
@@ -123,6 +124,7 @@ export function ExitPage() {
 
     // 축하 팝업의 Continue를 누를 때 결과 단계로 넘어갑니다.
     setCelebrate(true)
+    playSfx('escapeSuccess')
   }, [correctDoor, finishing, scene])
 
   async function goToResult() {

@@ -20,8 +20,9 @@
 .auth-home {
   position: absolute;
   z-index: 2;
-  top: 16px;
-  left: 20px;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(20px, env(safe-area-inset-right));
+  left: auto;
   display: grid;
   place-items: center;
   box-sizing: border-box;

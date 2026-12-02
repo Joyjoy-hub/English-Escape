@@ -6,6 +6,7 @@
 import { useEffect } from 'react'
 
 import { useSettingsStore } from '../../store/settingsStore'
+import { duckMusic } from '../bgm'
 import { applyEnglishVoice } from '../englishSpeech'
 
 export type TtsCharacter = 'james' | 'liam' | 'announcer' | 'study'
@@ -24,8 +25,14 @@ let ticket = 0
 let finishCurrent: ((result: SpeakResult) => void) | null = null
 let blockedUntil = 0
 
+// 재생 중에 설정의 음성 크기를 바꾸면 바로 반영합니다.
+useSettingsStore.subscribe((state) => {
+  if (player) player.volume = state.voiceVolume
+})
+
 export function stopSpeaking(): void {
   ticket += 1
+  duckMusic(false)
   player?.pause()
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel()
   finishCurrent?.('stopped')
@@ -77,6 +84,7 @@ function playBrowserVoice(text: string, rate: number, done: (result: SpeakResult
   const utterance = new SpeechSynthesisUtterance(text)
   utterance.lang = 'en-US'
   utterance.rate = rate
+  utterance.volume = useSettingsStore.getState().voiceVolume
   applyEnglishVoice(utterance)
   utterance.onend = () => done('browser')
   utterance.onerror = () => done('failed')
@@ -91,11 +99,15 @@ export function speak(character: TtsCharacter, text: string, { rate = 1 } = {}):
   stopSpeaking()
   if (!useSettingsStore.getState().soundEnabled) return Promise.resolve('muted')
   const mine = ticket
+  duckMusic(true)
 
   return new Promise((resolve) => {
     finishCurrent = resolve
     const done = (result: SpeakResult) => {
-      if (mine === ticket) finishCurrent = null
+      if (mine === ticket) {
+        finishCurrent = null
+        duckMusic(false)
+      }
       resolve(result)
     }
 
@@ -105,6 +117,7 @@ export function speak(character: TtsCharacter, text: string, { rate = 1 } = {}):
         player ??= new Audio()
         player.src = url
         player.playbackRate = rate
+        player.volume = useSettingsStore.getState().voiceVolume
         player.onended = () => done('ai')
         player.onerror = () => done('failed')
         // 사용자가 화면을 누르기 전에는 브라우저가 자동 재생을 막을 수 있습니다.

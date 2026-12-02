@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { playSfx, stopSfx } from '../lib/sfx'
 
 type PageTransitionStore = {
   active: boolean
@@ -63,6 +64,7 @@ export async function runPageTransition(
   const fadeMs = prefersReducedMotion() ? 150 : FADE_MS
   try {
     store.setOverlayVisible(true)
+    playSfx('footsteps')
     await nextFrame()
     await sleep(fadeMs)
     await preload?.()
@@ -71,6 +73,7 @@ export async function runPageTransition(
     await nextFrame()
     await sleep(fadeMs)
   } finally {
+    stopSfx('footsteps')
     if (!options?.alreadyLocked) store.end()
   }
 }

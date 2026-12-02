@@ -192,3 +192,15 @@
 .explore-settings-kit:hover {
   filter: brightness(1.12);
 }
+
+.explore-settings-row--slider {
+  cursor: default;
+}
+
+.explore-settings-range {
+  flex-shrink: 0;
+  width: 120px;
+  margin: 0;
+  accent-color: #8f5f22;
+  cursor: pointer;
+}

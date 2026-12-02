@@ -10,8 +10,6 @@ export function LobbySettings({ onClose }: { onClose: () => void }) {
   const rows = [
     ['Sound effects', settings.soundEnabled, settings.setSoundEnabled],
     ['Music', settings.musicEnabled, settings.setMusicEnabled],
-    ['Subtitles', settings.subtitlesEnabled, settings.setSubtitlesEnabled],
-    ['Hint sound', settings.hintSoundEnabled, settings.setHintSoundEnabled],
   ] as const
 
   // 수첩을 닫으면 설정 창도 함께 닫아 게임 화면으로 돌아갑니다.
@@ -29,6 +27,18 @@ export function LobbySettings({ onClose }: { onClose: () => void }) {
           <input type="checkbox" checked={checked} onChange={(event) => setChecked(event.target.checked)} />
         </label>
       ))}
+      <label>
+        <span>Voice volume</span>
+        <input
+          className="lobby-settings-range"
+          type="range"
+          min={0}
+          max={100}
+          step={5}
+          value={Math.round(settings.voiceVolume * 100)}
+          onChange={(event) => settings.setVoiceVolume(Number(event.target.value) / 100)}
+        />
+      </label>
       <button type="button" className="lobby-chip" onClick={onClose}>
         Close
       </button>
