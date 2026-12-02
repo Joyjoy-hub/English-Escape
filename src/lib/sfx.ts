@@ -6,6 +6,7 @@
  * 파일이 없거나 재생이 막혀 있어도 조용히 넘어갑니다.
  */
 import { useSettingsStore } from '../store/settingsStore'
+import { holdMusic } from './bgm'
 
 export type SfxName = 'click' | 'footsteps' | 'escapeSuccess'
 
@@ -36,7 +37,14 @@ export function playSfx(name: SfxName): void {
   try {
     player.currentTime = 0
     player.volume = FILES[name].volume
-    void player.play().catch(() => undefined)
+    if (name === 'escapeSuccess') {
+      // 탈출 성공 음악이 나오는 동안에는 배경음악을 멈추고, 끝나면 다시 틀어 줍니다.
+      holdMusic(true)
+      const release = () => holdMusic(false)
+      player.addEventListener('ended', release, { once: true })
+      player.addEventListener('error', release, { once: true })
+    }
+    void player.play().catch(() => holdMusic(false))
   } catch {
     /* 소리가 안 나도 게임은 계속 */
   }

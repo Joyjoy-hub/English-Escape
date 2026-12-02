@@ -11,10 +11,10 @@ type Character = 'james' | 'liam' | 'announcer' | 'study'
 
 // 말투 안내만 보냅니다. 성별·억양은 이 값으로 보장되지 않습니다.
 const INSTRUCTIONS: Record<Character, string> = {
-  james: 'Calm, trustworthy immigration officer. Clear and measured.',
-  liam: 'Bright, friendly airport guide. Warm and natural.',
-  announcer: 'Clear, professional airport public announcement.',
-  study: 'Clear pronunciation for an English learner, natural intonation.',
+  james: 'Calm, trustworthy immigration officer. Clear and measured. Speak with a natural New Zealand English accent.',
+  liam: 'Bright, friendly airport guide. Warm and natural. Speak with a natural New Zealand English accent.',
+  announcer: 'Clear, professional airport public announcement. Speak with a natural New Zealand English accent.',
+  study: 'Clear pronunciation for an English learner, natural intonation. Speak with a natural New Zealand English accent.',
 }
 
 // 이 목록의 문장만 음성으로 만듭니다. `node scripts/sync-tts-lines.mjs`가 갱신합니다.

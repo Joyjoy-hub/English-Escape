@@ -27,11 +27,12 @@ const broken = new Set<MusicScene>()
 let scene: MusicScene = 'opening'
 let started = false
 let ducked = false
+let held = false
 let fadeTimer: number | undefined
 
 function targetVolume(which: MusicScene): number {
   if (which !== scene) return 0
-  if (!useSettingsStore.getState().musicEnabled) return 0
+  if (!useSettingsStore.getState().musicEnabled || held) return 0
   const base = TRACKS[which].volume
   return ducked ? base * DUCK_RATIO : base
 }
@@ -73,7 +74,7 @@ function tick(): void {
 
 function update(): void {
   if (!started) return
-  if (useSettingsStore.getState().musicEnabled) {
+  if (useSettingsStore.getState().musicEnabled && !held) {
     const player = playerFor(scene)
     if (player && player.paused) void player.play().catch(() => undefined)
   }
@@ -90,6 +91,12 @@ export function setMusicScene(next: MusicScene): void {
 /** 음성 재생 중에는 true, 끝나면 false */
 export function duckMusic(on: boolean): void {
   ducked = on
+  update()
+}
+
+/** 효과음(탈출 성공 등)이 나오는 동안 배경음악을 멈추려면 true, 끝나면 false */
+export function holdMusic(on: boolean): void {
+  held = on
   update()
 }
 
