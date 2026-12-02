@@ -15,6 +15,13 @@ export type SpeakResult = 'ai' | 'browser' | 'muted' | 'failed' | 'stopped'
 /** AI 음성을 만들지 못했을 때 브라우저 기본 음성을 쓸지 여부. false면 무음입니다. */
 const BROWSER_FALLBACK = true
 /** Supabase에 배포된 함수의 주소 이름 (…/functions/v1/<이름>). 코드는 supabase/functions/tts */
+/** 목소리별 기본 크기(설정의 Voice 볼륨에 곱해집니다). 학습 화면의 study 목소리는 조금 작게 */
+const CHARACTER_GAIN: Partial<Record<TtsCharacter, number>> = { study: 0.6 }
+let currentCharacter: TtsCharacter | null = null
+function gainFor(character: TtsCharacter | null): number {
+  return (character && CHARACTER_GAIN[character]) ?? 1
+}
+
 const FUNCTION_SLUG = 'dynamic-api'
 const REQUEST_TIMEOUT_MS = 15000
 const RETRY_COOLDOWN_MS = 60000
@@ -27,7 +34,7 @@ let blockedUntil = 0
 
 // 재생 중에 설정의 음성 크기를 바꾸면 바로 반영합니다.
 useSettingsStore.subscribe((state) => {
-  if (player) player.volume = state.voiceVolume
+  if (player) player.volume = state.voiceVolume * gainFor(currentCharacter)
 })
 
 export function stopSpeaking(): void {
@@ -84,7 +91,7 @@ function playBrowserVoice(text: string, rate: number, done: (result: SpeakResult
   const utterance = new SpeechSynthesisUtterance(text)
   utterance.lang = 'en-US'
   utterance.rate = rate
-  utterance.volume = useSettingsStore.getState().voiceVolume
+  utterance.volume = useSettingsStore.getState().voiceVolume * gainFor(currentCharacter)
   applyEnglishVoice(utterance)
   utterance.onend = () => done('browser')
   utterance.onerror = () => done('failed')
@@ -99,6 +106,7 @@ export function speak(character: TtsCharacter, text: string, { rate = 1 } = {}):
   stopSpeaking()
   if (!useSettingsStore.getState().soundEnabled) return Promise.resolve('muted')
   const mine = ticket
+  currentCharacter = character
   duckMusic(true)
 
   return new Promise((resolve) => {
@@ -117,7 +125,8 @@ export function speak(character: TtsCharacter, text: string, { rate = 1 } = {}):
         player ??= new Audio()
         player.src = url
         player.playbackRate = rate
-        player.volume = useSettingsStore.getState().voiceVolume
+        currentCharacter = character
+        player.volume = useSettingsStore.getState().voiceVolume * gainFor(character)
         player.onended = () => done('ai')
         player.onerror = () => done('failed')
         // 사용자가 화면을 누르기 전에는 브라우저가 자동 재생을 막을 수 있습니다.
