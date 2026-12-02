@@ -36,6 +36,11 @@ const LINES: Record<Character, string[]> = {
     "Sorry, could you say that again? Where will you be staying?",
     "Oh! Really? Please try again. Where will you be staying?",
     "Please try again. Where will you be staying?",
+    "Are you bringing any food, plants, or hiking gear?",
+    "Thank you for telling me. Let me check them for you.",
+    "Sorry, could you say that again? Are you bringing any food, plants, or hiking gear?",
+    "Oh! Really? Please try again. Are you bringing any food, plants, or hiking gear?",
+    "Please try again. Are you bringing any food, plants, or hiking gear?",
     "Great, thank you.",
     "Everything looks good. Welcome to New Zealand!"
   ],
@@ -71,6 +76,7 @@ const LINES: Record<Character, string[]> = {
     "Have a nice flight!",
     "I'll stay for three months.",
     "I'll be staying at a homestay in Auckland.",
+    "Yes, I have hiking boots. I'd like to declare them.",
     "Attention please. Flight KE712 to Auckland will begin boarding at gate 15 in twenty minutes.",
     "Good afternoon. How can I help you today?"
   ]
