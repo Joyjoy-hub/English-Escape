@@ -135,7 +135,51 @@
   background: rgba(30, 14, 12, 0.62);
 }
 
+/* 폭죽(색종이) — 카드 뒤에서 떨어져요 */
+.escape-confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.escape-confetti i {
+  position: absolute;
+  bottom: 1.5cqw;
+  border-radius: 0.15cqw;
+  opacity: 0;
+  animation: escape-confetti-pop 3s linear 1 both;
+}
+
+/* 위로 힘차게 터졌다가(ease-out) 중력으로 떨어져요(ease-in) */
+@keyframes escape-confetti-pop {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1);
+  }
+  38% {
+    opacity: 1;
+    transform: translate3d(calc(var(--dx) * 0.8), calc(var(--peak) * -1), 0) rotate(calc(var(--spin) * 0.5));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx), 6cqw, 0) rotate(var(--spin));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .escape-confetti {
+    display: none;
+  }
+}
+
 .escape-done-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -168,12 +212,6 @@
   font-family: 'Noto Serif KR', serif;
   font-size: 3.3cqw;
   line-height: 1.25;
-}
-
-.escape-done-card .escape-done-ko {
-  margin-top: 0.4cqw;
-  color: #6a5236;
-  font-size: 1.35cqw;
 }
 
 .escape-done-stamp {

@@ -34,6 +34,27 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms))
 }
 
+const CONFETTI_COLORS = ['#e6c27a', '#d9534f', '#f6ead0', '#5fb98b', '#6aa8d8', '#f08fb0']
+
+/** 양옆 아래 모서리에서 "펑" 하고 터지는 색종이. 위치·색·속도를 미리 정해 두어 다시 그려도 모양이 바뀌지 않아요. */
+const CONFETTI: CSSProperties[] = Array.from({ length: 56 }, (_, i) => {
+  const r = (n: number) => ((i * 9301 + n * 49297) % 233280) / 233280
+  const fromLeft = i % 2 === 0
+  const second = i % 7 === 0
+  const side = `${(2 + r(8) * 2).toFixed(1)}cqw`
+  return {
+    [fromLeft ? 'left' : 'right']: side,
+    background: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+    animationDelay: `${((second ? 1.5 : 0) + r(2) * 0.18).toFixed(2)}s`,
+    animationDuration: `${(2.2 + r(3) * 1.2).toFixed(2)}s`,
+    '--dx': `${((fromLeft ? 1 : -1) * (8 + r(4) * 34)).toFixed(1)}cqw`,
+    '--peak': `${(18 + r(9) * 30).toFixed(1)}cqw`,
+    '--spin': `${Math.round(360 + r(5) * 720)}deg`,
+    width: `${(0.7 + r(6) * 0.5).toFixed(2)}cqw`,
+    height: `${(1.1 + r(7) * 0.9).toFixed(2)}cqw`,
+  } as CSSProperties
+})
+
 export function ExitPage() {
   const storedMission = useGameStore((state) => state.mission)
   const step = useGameStore((state) => state.step)
@@ -240,10 +261,14 @@ export function ExitPage() {
       {celebrate
         ? createPortal(
             <div className="escape-done">
+              <div className="escape-confetti" aria-hidden="true">
+                {CONFETTI.map((piece, index) => (
+                  <i key={index} style={piece} />
+                ))}
+              </div>
               <div className="escape-done-card" role="dialog" aria-modal="true" aria-labelledby="escape-title">
                 <p className="escape-done-kicker">CONGRATULATIONS!</p>
                 <h2 id="escape-title">You escaped the airport!</h2>
-                <p className="escape-done-ko">공항 탈출에 성공했어요!</p>
                 <div className="escape-done-stamp">
                   <span>EXIT</span>
                   <b>{exitScene.correctDoor}</b>

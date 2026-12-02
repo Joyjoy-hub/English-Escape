@@ -1,16 +1,28 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
-import { ExpressionCard } from '../components/ExpressionCard'
-import { useStopSpeechOnLeave } from '../lib/tts/ttsClient'
-import { HomeButton } from '../components/HomeButton'
 import { day1Mission } from '../data/missions/day1'
+import { speak, useStopSpeechOnLeave } from '../lib/tts/ttsClient'
 import { useGameStore } from '../store/gameStore'
 import { useReviewStore } from '../store/reviewStore'
 import { starRating } from '../utils/scoring'
 import './ResultPage.css'
 
-const hasNextMission = false
+type ResultTab = 'phrases' | 'words' | 'fix'
+
+const TABS: { id: ResultTab; label: string; title: string; sub: string }[] = [
+  { id: 'phrases', label: 'Phrases', title: 'Key phrases', sub: '이번 미션 핵심 표현' },
+  { id: 'words', label: 'Words', title: 'New words', sub: '새로 배운 단어' },
+  { id: 'fix', label: 'Fix it', title: 'Fix it', sub: '더 자연스럽게' },
+]
+
+function SpeakIcon({ size }: { size: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11" />
+    </svg>
+  )
+}
 
 export function ResultPage() {
   useStopSpeechOnLeave()
@@ -22,6 +34,10 @@ export function ResultPage() {
   const mission = !storedMission || storedMission.id === day1Mission.id ? day1Mission : storedMission
   const stars = starRating(hintCount, mistakes.length)
   const [reviewReady, setReviewReady] = useState(() => useReviewStore.persist.hasHydrated())
+  const [tab, setTab] = useState<ResultTab>('phrases')
+  const [seen, setSeen] = useState<ResultTab[]>(['phrases'])
+  const [leaving, setLeaving] = useState(false)
+  const leaveTimer = useRef<number | undefined>(undefined)
 
   useEffect(() => {
     if (useReviewStore.persist.hasHydrated()) {
@@ -42,72 +58,138 @@ export function ResultPage() {
     )
   }, [addReviewItems, mission.id, mistakes, reviewReady])
 
+  useEffect(() => () => window.clearTimeout(leaveTimer.current), [])
+
+  const canClose = TABS.every((item) => seen.includes(item.id))
+  const current = TABS.find((item) => item.id === tab) ?? TABS[0]
+
+  function pickTab(next: ResultTab) {
+    setTab(next)
+    setSeen((list) => (list.includes(next) ? list : [...list, next]))
+  }
+
+  /** 세 탭을 다 본 뒤 X: 화면이 어두워졌다가 나라 선택 화면으로 */
+  function closeResult() {
+    if (leaving) return
+    setLeaving(true)
+    leaveTimer.current = window.setTimeout(() => navigate('/home'), 900)
+  }
+
   return (
-    <main className="result-page">
-      <header>
-        <HomeButton />
-        <p className="page-kicker">English Escape</p>
-        <h1>탈출 성공!</h1>
-        <p className="result-stars" role="img" aria-label={`별 ${stars}개`}>
-          {[1, 2, 3].map((value) => (
-            <span key={value} className={value <= stars ? 'is-on' : undefined} aria-hidden="true">
-              {value <= stars ? '★' : '☆'}
-            </span>
-          ))}
-        </p>
-      </header>
-
-      <section className="result-section">
-        <h2>이번 미션 핵심 표현</h2>
-        {mission.expressions.map((expression) => (
-          <ExpressionCard key={expression.en} expression={expression} />
-        ))}
-      </section>
-
-      <section className="result-section">
-        <h2>새로 배운 단어</h2>
-        <ul className="result-words">
-          {mission.vocabulary.map((item) => (
-            <li key={item.word}>
-              <strong>{item.word}</strong>
-              <span>{item.meaning}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="result-section">
-        <h2>교정</h2>
-        {mistakes.length === 0 ? (
-          <p className="result-perfect">완벽해요! 교정할 표현이 없어요</p>
-        ) : (
-          <div className="result-corrections">
-            {mistakes.map((mistake) => (
-              <article key={`${mistake.text}-${mistake.naturalVersion}`} className="result-correction">
-                <span>내가 쓴 표현</span>
-                <p>{mistake.text}</p>
-                <span className="result-correction-arrow" aria-hidden="true">
-                  →
-                </span>
-                <span>더 자연스러운 표현</span>
-                <p>{mistake.naturalVersion}</p>
-              </article>
+    <main className="rs-screen">
+      <div className="rs-art">
+        <div className="rs-head">
+          <h1 className="rs-title">ESCAPE REPORT</h1>
+          <div className="rs-tabs" role="tablist" aria-label="결과 보기">
+            {TABS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={tab === item.id}
+                className={tab === item.id ? 'rs-tab is-on' : 'rs-tab'}
+                onClick={() => pickTab(item.id)}
+              >
+                {item.label}
+              </button>
             ))}
           </div>
-        )}
-      </section>
+        </div>
 
-      <div className="result-actions">
-        <button type="button" disabled={!hasNextMission}>
-          다음 미션
-        </button>
-        {hasNextMission ? null : <p className="result-soon">곧 공개돼요</p>}
-        <button type="button" onClick={() => navigate('/review')}>
-          복습 노트 보기
-        </button>
-        <button type="button" disabled>
-          오늘 경험을 영어로 써볼래요?
-        </button>
+        <div className="rs-book">
+          <div className="rs-pages">
+            <section className="rs-left">
+              <div className="rs-stamp">
+                <span>AUCKLAND</span>
+                <b>good!</b>
+                <span>ESCAPED</span>
+              </div>
+              <p className="rs-escaped">You escaped the airport!</p>
+              <p className="rs-stars" role="img" aria-label={`별 ${stars}개`}>
+                {[1, 2, 3].map((value) => (
+                  <svg key={value} viewBox="0 0 24 24" className={value <= stars ? 'is-on' : undefined} aria-hidden="true">
+                    <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.4 1.3-6.6L2.5 9.4l6.6-.8z" />
+                  </svg>
+                ))}
+              </p>
+            </section>
+
+            <section className="rs-right" role="tabpanel">
+              <header className="rs-right-head">
+                <h2>{current.title}</h2>
+                <span>{current.sub}</span>
+              </header>
+
+              {tab === 'phrases' ? (
+                <div className="rs-list">
+                  {mission.expressions.map((item) => (
+                    <div key={item.en} className="rs-row">
+                      <div className="rs-row-copy">
+                        <p className="rs-en">{item.en}</p>
+                        <p className="rs-ko">{item.ko}</p>
+                      </div>
+                      <button type="button" className="rs-speak" aria-label={`발음 듣기: ${item.en}`} onClick={() => void speak('study', item.en)}>
+                        <SpeakIcon size={20} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+
+              {tab === 'words' ? (
+                <div className="rs-words">
+                  {mission.vocabulary.map((item) => (
+                    <div key={item.word} className="rs-word">
+                      <span className="rs-word-en">{item.word}</span>
+                      <span className="rs-word-ko">{item.meaning}</span>
+                      <button type="button" className="rs-speak rs-speak--small" aria-label={`발음 듣기: ${item.word}`} onClick={() => void speak('study', item.word)}>
+                        <SpeakIcon size={17} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+
+              {tab === 'fix' ? (
+                mistakes.length === 0 ? (
+                  <p className="rs-perfect">
+                    Perfect!
+                    <span>완벽해요! 교정할 표현이 없어요</span>
+                  </p>
+                ) : (
+                  <div className="rs-list rs-list--scroll">
+                    {mistakes.map((mistake) => (
+                      <div key={`${mistake.text}-${mistake.naturalVersion}`} className="rs-fix">
+                        <p className="rs-fix-line rs-fix-line--said">
+                          <span>You said</span>
+                          <s>{mistake.text}</s>
+                        </p>
+                        <p className="rs-fix-line rs-fix-line--try">
+                          <span>Try this</span>
+                          <b>{mistake.naturalVersion}</b>
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )
+              ) : null}
+            </section>
+          </div>
+        </div>
+
+        <div className="rs-actions">
+          {canClose ? (
+            <button type="button" className="rs-next" aria-label="다음으로: 나라 고르기" onClick={closeResult}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          ) : null}
+        </div>
+
+        <div className={leaving ? 'rs-fade is-on' : 'rs-fade'} aria-hidden="true">
+          Choose your country
+        </div>
       </div>
     </main>
   )
