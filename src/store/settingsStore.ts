@@ -44,6 +44,9 @@ export const useSettingsStore = create<SettingsStore>()(
     {
       name: 'english-escape-settings',
       storage: createJSONStorage(() => localStorage),
+      // 배경음악 켜짐/꺼짐은 저장하지 않습니다. 새로 접속하면 항상 켜진 상태로 시작합니다.
+      partialize: ({ musicEnabled: _music, ...rest }) => rest,
+      merge: (persisted, current) => ({ ...current, ...(persisted as object), musicEnabled: true }),
     },
   ),
 )

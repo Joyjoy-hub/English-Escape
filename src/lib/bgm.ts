@@ -44,7 +44,10 @@ function playerFor(which: MusicScene): HTMLAudioElement | null {
     player = new Audio(TRACKS[which].src)
     player.loop = true
     player.volume = 0
-    player.addEventListener('error', () => broken.add(which))
+    player.addEventListener('error', () => {
+      console.warn('[bgm] 음악 파일을 불러오지 못했어요:', TRACKS[which].src)
+      broken.add(which)
+    })
     players[which] = player
   }
   return player
@@ -76,7 +79,12 @@ function update(): void {
   if (!started) return
   if (useSettingsStore.getState().musicEnabled && !held) {
     const player = playerFor(scene)
-    if (player && player.paused) void player.play().catch(() => undefined)
+    if (player && player.paused) {
+      void player.play().catch((error: unknown) => {
+        // 브라우저가 자동 재생을 막은 경우. 다음에 화면을 누를 때 다시 시도합니다.
+        console.info('[bgm] 재생 대기 중(화면을 누르면 시작):', error instanceof Error ? error.name : error)
+      })
+    }
   }
   if (fadeTimer === undefined) fadeTimer = window.setInterval(tick, FADE_STEP_MS)
 }
@@ -85,6 +93,10 @@ function update(): void {
 export function setMusicScene(next: MusicScene): void {
   if (scene === next) return
   scene = next
+  // 오프닝 화면으로 돌아오면 배경음 설정을 꺼 두었어도 다시 켭니다.
+  if (next === 'opening' && !useSettingsStore.getState().musicEnabled) {
+    useSettingsStore.getState().setMusicEnabled(true)
+  }
   update()
 }
 
@@ -100,14 +112,21 @@ export function holdMusic(on: boolean): void {
   update()
 }
 
-function startOnFirstTouch(): void {
+function retryPlay(): void {
   started = true
   update()
 }
 
 if (typeof window !== 'undefined') {
-  window.addEventListener('pointerdown', startOnFirstTouch, { once: true })
-  window.addEventListener('keydown', startOnFirstTouch, { once: true })
+  // 화면이 뜨자마자 바로 재생을 시도합니다. 브라우저가 막으면(처음 방문, 로그인 후 새로고침 등)
+  // 사용자가 화면을 누르거나 키를 누르는 순간마다 재생될 때까지 다시 시도합니다.
+  retryPlay()
+  for (const type of ['pointerdown', 'pointerup', 'keydown', 'touchstart', 'click'] as const) {
+    window.addEventListener(type, retryPlay, { capture: true })
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) retryPlay()
+  })
   useSettingsStore.subscribe((state, prev) => {
     if (state.musicEnabled !== prev.musicEnabled) update()
   })
