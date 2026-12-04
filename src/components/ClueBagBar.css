@@ -63,3 +63,9 @@
     font-size: 10px;
   }
 }
+
+.clue-bag-bar__slot--long {
+  width: auto;
+  padding: 0 1cqw;
+  font-size: max(11px, 1.3cqw);
+}

@@ -1,19 +1,21 @@
 // OpenRouter Speech API 중계 함수. API Key는 Supabase Secrets에만 둡니다.
 // Secrets: OPENROUTER_API_KEY (필수), OPENROUTER_TTS_MODEL (선택),
-//          OPENROUTER_TTS_VOICE_JAMES / _LIAM / _ANNOUNCER / _STUDY (선택, Fish Audio 음성 ID)
+//          OPENROUTER_TTS_VOICE_JAMES / _LIAM / _ANNOUNCER / _STUDY / _EMMA / _SARAH (선택, Fish Audio 음성 ID)
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const DEFAULT_MODEL = 'fish-audio/s2.1-pro-free:free'
 const BUCKET = 'tts-audio'
 const CACHE_VERSION = 'v1'
 
-type Character = 'james' | 'liam' | 'announcer' | 'study'
+type Character = 'james' | 'liam' | 'announcer' | 'study' | 'emma' | 'sarah'
 
 // 말투 안내만 보냅니다. 성별·억양은 이 값으로 보장되지 않습니다.
 const INSTRUCTIONS: Record<Character, string> = {
   james: 'Calm, trustworthy immigration officer. Clear and measured. Speak with a natural New Zealand English accent.',
   liam: 'Bright, friendly airport guide. Warm and natural. Speak with a natural New Zealand English accent.',
   announcer: 'Clear, professional airport public announcement. Speak with a natural New Zealand English accent.',
+  emma: 'Polite, professional hotel receptionist, a young woman. Warm and helpful. Speak with a natural New Zealand English accent.',
+  sarah: 'Warm, kind host mum, a friendly woman. Cheerful and welcoming. Speak with a natural New Zealand English accent.',
   study: 'Clear pronunciation for an English learner, natural intonation. Speak with a natural New Zealand English accent.',
 }
 
@@ -43,6 +45,57 @@ const LINES: Record<Character, string[]> = {
     "Please try again. Are you bringing any food, plants, or hiking gear?",
     "Great, thank you.",
     "Everything looks good. Welcome to New Zealand!"
+  ],
+  "emma": [
+    "Hello! Welcome to Harbour View Hotel. Do you have a reservation?",
+    "Thank you. Let me check the computer.",
+    "Sorry, could you say that again? Hello! Welcome to Harbour View Hotel. Do you have a reservation?",
+    "Oh! Really? Please try again. Hello! Welcome to Harbour View Hotel. Do you have a reservation?",
+    "Please try again. Hello! Welcome to Harbour View Hotel. Do you have a reservation?",
+    "Sorry, I can't find your name. Can I see your booking?",
+    "Thank you. Hmm, let me look at this.",
+    "Sorry, could you say that again? Sorry, I can't find your name. Can I see your booking?",
+    "Oh! Really? Please try again. Sorry, I can't find your name. Can I see your booking?",
+    "Please try again. Sorry, I can't find your name. Can I see your booking?",
+    "Hmm, this is a homestay address. Is something wrong?",
+    "Oh no, the taxi must have dropped you at the wrong hotel.",
+    "Sorry, could you say that again? Hmm, this is a homestay address. Is something wrong?",
+    "Oh! Really? Please try again. Hmm, this is a homestay address. Is something wrong?",
+    "Please try again. Hmm, this is a homestay address. Is something wrong?",
+    "Oh no! How can I help you?",
+    "Of course. Let me call Sarah right now.",
+    "Sorry, could you say that again? Oh no! How can I help you?",
+    "Oh! Really? Please try again. Oh no! How can I help you?",
+    "Please try again. Oh no! How can I help you?"
+  ],
+  "sarah": [
+    "Hi! Are you the new student? I'm Sarah, your host mum.",
+    "Please, call me Sarah! Nice to meet you.",
+    "Sorry, could you say that again? Hi! Are you the new student? I'm Sarah, your host mum.",
+    "Oh! Really? Please try again. Hi! Are you the new student? I'm Sarah, your host mum.",
+    "Please try again. Hi! Are you the new student? I'm Sarah, your host mum.",
+    "Sorry about the mix-up. Shall we go home?",
+    "No worries. Let's go!",
+    "Sorry, could you say that again? Sorry about the mix-up. Shall we go home?",
+    "Oh! Really? Please try again. Sorry about the mix-up. Shall we go home?",
+    "Please try again. Sorry about the mix-up. Shall we go home?",
+    "Come in! You can leave your shoes here.",
+    "Just put it by the sofa for now.",
+    "Sorry, could you say that again? Come in! You can leave your shoes here.",
+    "Oh! Really? Please try again. Come in! You can leave your shoes here.",
+    "Please try again. Come in! You can leave your shoes here.",
+    "Make yourself at home! Do you need anything?",
+    "It's just over there. Help yourself to some water!",
+    "Sorry, could you say that again? Make yourself at home! Do you need anything?",
+    "Oh! Really? Please try again. Make yourself at home! Do you need anything?",
+    "Please try again. Make yourself at home! Do you need anything?",
+    "Let me show you around. Do you have any questions?",
+    "Your room is upstairs, the second door. Can you find it?",
+    "Sorry, could you say that again? Let me show you around. Do you have any questions?",
+    "Oh! Really? Please try again. Let me show you around. Do you have any questions?",
+    "Please try again. Let me show you around. Do you have any questions?",
+    "Go ahead. I'll wait right here.",
+    "Your room is upstairs, the second door."
   ],
   "liam": [
     "Ah, you found the kiwi! Nice job! Now, where are you headed? I can show you the way.",
@@ -74,9 +127,31 @@ const LINES: Record<Character, string[]> = {
     "I'd like to check in, please.",
     "What time does boarding start?",
     "Have a nice flight!",
+    "I have a reservation.",
+    "I think I'm at the wrong place.",
+    "Could you call this number for me?",
+    "Are you Mrs. Taylor?",
+    "Where should I put my bag?",
+    "Where is the kitchen?",
+    "reservation",
+    "check in",
+    "wrong",
+    "address",
+    "host family",
+    "kitchen",
+    "bathroom",
+    "upstairs",
+    "shoes",
     "I'll stay for three months.",
     "I'll be staying at a homestay in Auckland.",
     "Yes, I have hiking boots. I'd like to declare them.",
+    "Yes, I have a reservation.",
+    "Sure. Here is my booking.",
+    "Yes, I am. Are you Mrs. Taylor?",
+    "Yes, thank you for picking me up.",
+    "Okay. Where should I put my bag?",
+    "Where is the kitchen? I'm thirsty.",
+    "Thank you. Which room is mine?",
     "Attention please. Flight KE712 to Auckland will begin boarding at gate 15 in twenty minutes.",
     "Good afternoon. How can I help you today?"
   ]

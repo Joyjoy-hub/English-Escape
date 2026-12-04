@@ -61,6 +61,18 @@
   transform: translateX(4%);
 }
 
+/* 전신 인물은 왼쪽에 세워 오른쪽 선택지와 겹치지 않게 합니다. */
+.talk-face--full {
+  left: 12%;
+  top: 2%;
+  width: auto;
+  height: 96%;
+}
+
+.talk-face--full.talk-face--great {
+  transform: none;
+}
+
 .talk-hud {
   position: absolute;
   inset: 2% 1.5% auto;
@@ -236,6 +248,15 @@
 
   .talk-face--great {
     transform: translateX(-46%);
+  }
+
+  .talk-face--full {
+    left: 6%;
+    top: 4%;
+    width: auto;
+    max-width: none;
+    height: 60%;
+    translate: none;
   }
 
   .talk-choices {

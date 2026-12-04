@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router'
-import { createPortal } from 'react-dom'
 
-import { getAppPortalRoot } from '../appPortal'
-
+import { EscapeCelebration } from '../components/exit/EscapeCelebration'
+import { RoomExit } from '../components/exit/RoomExit'
 import { ExitAnnouncementModal } from '../components/exit/ExitAnnouncementModal'
 import { ExitDoor } from '../components/exit/ExitDoor'
 import { ExitKeypadModal } from '../components/exit/ExitKeypadModal'
@@ -35,28 +34,15 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms))
 }
 
-const CONFETTI_COLORS = ['#e6c27a', '#d9534f', '#f6ead0', '#5fb98b', '#6aa8d8', '#f08fb0']
-
-/** 양옆 아래 모서리에서 "펑" 하고 터지는 색종이. 위치·색·속도를 미리 정해 두어 다시 그려도 모양이 바뀌지 않아요. */
-const CONFETTI: CSSProperties[] = Array.from({ length: 56 }, (_, i) => {
-  const r = (n: number) => ((i * 9301 + n * 49297) % 233280) / 233280
-  const fromLeft = i % 2 === 0
-  const second = i % 7 === 0
-  const side = `${(2 + r(8) * 2).toFixed(1)}cqw`
-  return {
-    [fromLeft ? 'left' : 'right']: side,
-    background: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-    animationDelay: `${((second ? 1.5 : 0) + r(2) * 0.18).toFixed(2)}s`,
-    animationDuration: `${(2.2 + r(3) * 1.2).toFixed(2)}s`,
-    '--dx': `${((fromLeft ? 1 : -1) * (8 + r(4) * 34)).toFixed(1)}cqw`,
-    '--peak': `${(18 + r(9) * 30).toFixed(1)}cqw`,
-    '--spin': `${Math.round(360 + r(5) * 720)}deg`,
-    width: `${(0.7 + r(6) * 0.5).toFixed(2)}cqw`,
-    height: `${(1.1 + r(7) * 0.9).toFixed(2)}cqw`,
-  } as CSSProperties
-})
-
+/** 문 + 키패드로 나가는 공항 출구와, 안내를 듣고 알맞은 곳을 눌러 도착하는 방식(rooms)을 나눕니다. */
 export function ExitPage() {
+  const storedMission = useGameStore((state) => state.mission)
+  const mission = resolveMission(storedMission)
+  if (mission.exit.scene?.mode === 'rooms') return <RoomExit mission={mission} />
+  return <AirportExit />
+}
+
+function AirportExit() {
   const storedMission = useGameStore((state) => state.mission)
   const step = useGameStore((state) => state.step)
   const goToStep = useGameStore((state) => state.goToStep)
@@ -260,34 +246,18 @@ export function ExitPage() {
         onClose={() => setKeypadOpen(false)}
         onCorrect={() => void finishSuccess()}
       />
-      {celebrate
-        ? createPortal(
-            <div className="escape-done">
-              <div className="escape-confetti" aria-hidden="true">
-                {CONFETTI.map((piece, index) => (
-                  <i key={index} style={piece} />
-                ))}
-              </div>
-              <div className="escape-done-card" role="dialog" aria-modal="true" aria-labelledby="escape-title">
-                <p className="escape-done-kicker">CONGRATULATIONS!</p>
-                <h2 id="escape-title">You escaped the airport!</h2>
-                <div className="escape-done-stamp">
-                  <span>EXIT</span>
-                  <b>{exitScene.correctDoor}</b>
-                </div>
-                <div className="escape-done-lines">
-                  <p>Your host family is waiting for you.</p>
-                  <small>홈스테이 가족이 기다리고 있어요.</small>
-                </div>
-                <p className="escape-done-welcome">Welcome to New Zealand!</p>
-                <button type="button" className="escape-done-button" onClick={() => void goToResult()}>
-                  Continue →
-                </button>
-              </div>
-            </div>,
-            getAppPortalRoot(),
-          )
-        : null}
+      {celebrate ? (
+        <EscapeCelebration
+          title={exitScene.celebration?.title ?? 'You escaped the airport!'}
+          kicker={exitScene.celebration?.kicker}
+          stampLabel={exitScene.celebration?.stampLabel ?? 'EXIT'}
+          stampValue={exitScene.celebration?.stampValue ?? String(exitScene.correctDoor)}
+          line={exitScene.celebration?.line ?? 'Your host family is waiting for you.'}
+          lineKo={exitScene.celebration ? undefined : '홈스테이 가족이 기다리고 있어요.'}
+          welcome={exitScene.celebration?.welcome ?? 'Welcome to New Zealand!'}
+          onContinue={() => void goToResult()}
+        />
+      ) : null}
       <SurvivalKitModal isOpen={kitOpen} onClose={() => setKitOpen(false)} />
       <ExploreSettingsModal
         isOpen={settingsOpen}

@@ -5,7 +5,9 @@ import { ClueBagBar } from './ClueBagBar'
 import { ExploreSettingsModal } from './ExploreSettingsModal'
 import { HudHintButton, HudSettingsButton } from './MissionHudIconButtons'
 import { ListenModal } from './ListenModal'
+import { DeductionModal } from './DeductionModal'
 import { DrawerUnlockModal } from './DrawerUnlockModal'
+import { InfoModal } from './InfoModal'
 import { LockModal } from './LockModal'
 import { ReadModal } from './ReadModal'
 import { SurvivalKitModal } from './SurvivalKitModal'
@@ -23,6 +25,14 @@ const CLUE_SLOTS = [
   { id: 'months', label: 'Arrival Card' },
   { id: 'group', label: 'Airport Announcement' },
 ] as const
+
+/** 서랍(잠금)이 없는 미션은 단서를 다 모으면 바로 다음 단계로 갑니다. */
+function clueIdsFor(hotspots: Hotspot[]): { ids: string[]; hasLock: boolean } {
+  const hasLock = hotspots.some((item) => item.type === 'lock')
+  if (hasLock) return { ids: CLUE_SLOTS.map((slot) => slot.id), hasLock }
+  const ids = hotspots.flatMap((item) => (item.type === 'lock' || item.type === 'info' ? [] : [item.clueId]))
+  return { ids: [...new Set(ids)], hasLock }
+}
 
 export function CompositeExplore({ mission }: CompositeExploreProps) {
   const clues = useGameStore((state) => state.clues)
@@ -42,20 +52,30 @@ export function CompositeExplore({ mission }: CompositeExploreProps) {
   const [activeHotspot, setActiveHotspot] = useState<Hotspot | null>(null)
   const [hintObjectId, setHintObjectId] = useState<string | null>(null)
   const [statusNote, setStatusNote] = useState<string | null>(null)
+  const [seenInfoIds, setSeenInfoIds] = useState<string[]>([])
+  const [deductionOpen, setDeductionOpen] = useState(false)
+  const [deduced, setDeduced] = useState(false)
+  const deduction = composite?.deduction
 
-  const drawerOpen = unlockedLockIds.includes(mission.exit.requiredLockId)
+  const { ids: clueIds, hasLock } = useMemo(() => clueIdsFor(hotspots), [hotspots])
+  const drawerOpen = hasLock && unlockedLockIds.includes(mission.exit.requiredLockId)
 
   const clueCount = useMemo(
-    () => CLUE_SLOTS.filter((slot) => clues.some((clue) => clue.id === slot.id)).length,
-    [clues],
+    () => clueIds.filter((id) => clues.some((clue) => clue.id === id)).length,
+    [clueIds, clues],
   )
+  const allCluesFound = clueCount === clueIds.length
 
   const statusMessage = useMemo(() => {
     if (statusNote) return statusNote
+    if (!hasLock) {
+      if (allCluesFound && deduction && !deduced) return 'You found all the clues! Compare them.'
+      return allCluesFound ? 'You found all the clues! Tap Next.' : 'Look around and tap the things you can read.'
+    }
     if (drawerOpen) return 'The drawer is open.'
-    if (clueCount === CLUE_SLOTS.length) return 'You found all three clues. Open the drawer.'
+    if (clueCount === clueIds.length) return 'You found all three clues. Open the drawer.'
     return 'Collect clues and open the drawer.'
-  }, [clueCount, drawerOpen, statusNote])
+  }, [allCluesFound, clueCount, clueIds.length, deduced, deduction, drawerOpen, hasLock, statusNote])
 
   const completedObjectIds = useMemo(() => {
     const ids: string[] = []
@@ -65,12 +85,14 @@ export function CompositeExplore({ mission }: CompositeExploreProps) {
       if (!hotspot) continue
       if (hotspot.type === 'lock') {
         if (unlockedLockIds.includes(hotspot.id)) ids.push(obj.id)
+      } else if (hotspot.type === 'info') {
+        if (seenInfoIds.includes(hotspot.id)) ids.push(obj.id)
       } else if (clues.some((clue) => clue.id === hotspot.clueId)) {
         ids.push(obj.id)
       }
     }
     return ids
-  }, [clues, hotspots, objects, unlockedLockIds])
+  }, [clues, hotspots, objects, seenInfoIds, unlockedLockIds])
 
   useEffect(() => {
     if (!hintObjectId) return
@@ -112,12 +134,15 @@ export function CompositeExplore({ mission }: CompositeExploreProps) {
     const hotspot = hotspots.find((item) => item.id === obj.hotspotId) ?? null
     if (!hotspot) return
     setActiveHotspot(hotspot)
+    if (hotspot.type === 'info') {
+      setSeenInfoIds((prev) => (prev.includes(hotspot.id) ? prev : [...prev, hotspot.id]))
+    }
   }
 
   return (
     <div className="explore-screen explore-screen--gallery explore-screen--composite">
       <div className="explore-stage-16x9 composite-stage">
-        <img className="composite-bg" src={composite.backgroundImage} alt="공항 입국심사 구역" />
+        <img className="composite-bg" src={composite.backgroundImage} alt={mission.place.name} />
         {objects.map((obj) =>
           obj.kind === 'decor' ? (
             <img
@@ -134,6 +159,7 @@ export function CompositeExplore({ mission }: CompositeExploreProps) {
               className={[
                 'composite-obj',
                 'composite-obj--interactive',
+                obj.image ? '' : 'composite-obj--zone',
                 completedObjectIds.includes(obj.id) ? 'is-done' : '',
                 hintObjectId === obj.id ? 'is-hint' : '',
               ]
@@ -143,7 +169,7 @@ export function CompositeExplore({ mission }: CompositeExploreProps) {
               aria-label={obj.label}
               onClick={() => handleObjectClick(obj)}
             >
-              <img src={obj.image} alt="" />
+              {obj.image ? <img src={obj.image} alt="" /> : null}
             </button>
           ),
         )}
@@ -163,7 +189,17 @@ export function CompositeExplore({ mission }: CompositeExploreProps) {
           </div>
         </header>
 
-        <ClueBagBar clues={clues} statusMessage={statusMessage} />
+        <ClueBagBar clues={clues} statusMessage={statusMessage} slotIds={hasLock ? undefined : clueIds} />
+        {!hasLock && allCluesFound && deduction && !deduced ? (
+          <button type="button" className="composite-compare" onClick={() => setDeductionOpen(true)}>
+            Compare clues
+          </button>
+        ) : null}
+        {!hasLock && allCluesFound && (!deduction || deduced) ? (
+          <button type="button" className="composite-next" onClick={() => void goToDialogue()}>
+            Next →
+          </button>
+        ) : null}
       </div>
 
       <SurvivalKitModal isOpen={kitOpen} onClose={() => setKitOpen(false)} />
@@ -174,6 +210,13 @@ export function CompositeExplore({ mission }: CompositeExploreProps) {
           setSettingsOpen(false)
           setKitOpen(true)
         }}
+      />
+      <InfoModal hotspot={activeHotspot?.type === 'info' ? activeHotspot : null} onClose={() => setActiveHotspot(null)} />
+      <DeductionModal
+        key={deductionOpen ? 'open' : 'closed'}
+        deduction={deductionOpen ? (deduction ?? null) : null}
+        onClose={() => setDeductionOpen(false)}
+        onSolved={() => setDeduced(true)}
       />
       <ReadModal
         hotspot={activeHotspot?.type === 'read' ? activeHotspot : null}
@@ -212,6 +255,7 @@ function objectStyle(obj: SceneCompositeObject): CSSProperties {
     left: `${obj.leftPercent}%`,
     top: `${obj.topPercent}%`,
     width: `${obj.widthPercent}%`,
+    ...(obj.heightPercent ? { height: `${obj.heightPercent}%` } : {}),
   }
 }
 

@@ -12,9 +12,9 @@ import { resolveMission } from '../data/missions/resolveMission'
 import { collectExitImageUrls } from '../lib/exitScene'
 import { preloadImages, runPageTransition } from '../store/pageTransitionStore'
 import { useGameStore, type SlotProgress } from '../store/gameStore'
-import type { ChoiceQuality, DialogueChoice, Mission } from '../types/mission'
+import type { ChoiceQuality, DialogueChoice, DialogueFace, DialogueSpeaker, Mission } from '../types/mission'
 import { RETRY_AWKWARD, RETRY_WRONG_AGAIN, RETRY_WRONG_FIRST, THANK_LINE, WELCOME_LINE } from '../data/officerLines'
-import { speak, useStopSpeechOnLeave, type SpeakResult } from '../lib/tts/ttsClient'
+import { speak, useStopSpeechOnLeave, type SpeakResult, type TtsCharacter } from '../lib/tts/ttsClient'
 import '../components/CompositeExplore.css'
 import './DialoguePage.css'
 
@@ -24,7 +24,27 @@ const STAMP_HOLD_MS = 2000
 /** 대사가 끝나기 전에 넘어가지 않도록 더 기다리는 최대 시간 */
 const SPEECH_WAIT_MAX_MS = 6000
 
-type FaceId = 'default' | 'confused' | 'great' | 'surprised'
+type FaceId = DialogueFace
+
+const FACE_IDS: FaceId[] = ['default', 'confused', 'great', 'surprised']
+
+/** 대화 상대가 따로 정해지지 않은 미션(공항)은 Officer James가 말합니다. */
+function defaultSpeaker(name: string): DialogueSpeaker {
+  return {
+    id: 'james',
+    name,
+    voice: 'james',
+    images: {
+      default: '/images/james-default.png',
+      confused: '/images/james-confused.png',
+      great: '/images/james-great.png',
+      surprised: '/images/james-surprised.png',
+    },
+    layout: 'bust',
+  }
+}
+
+const DEFAULT_BACKGROUND = '/images/airport-bg.jpg'
 
 function afterSpeech(spoken: Promise<SpeakResult> | null) {
   const limit = new Promise((resolve) => window.setTimeout(resolve, SPEECH_WAIT_MAX_MS))
@@ -51,14 +71,24 @@ export function DialoguePage() {
   const recordMistake = useGameStore((state) => state.recordMistake)
   const goToStep = useGameStore((state) => state.goToStep)
   const navigate = useNavigate()
-  const mission = !storedMission || storedMission.id === day1Mission.id ? day1Mission : storedMission
+  const mission = resolveMission(storedMission)
   const dialogue = mission.dialogue
+  const speakers = useMemo(
+    () => (dialogue.speakers && dialogue.speakers.length > 0 ? dialogue.speakers : [defaultSpeaker(dialogue.npcName)]),
+    [dialogue.speakers, dialogue.npcName],
+  )
+  const finishLineText = dialogue.finishLine ?? WELCOME_LINE
+  const stampLabel = dialogue.stampText ?? 'APPROVED'
+  const speakerFor = useCallback(
+    (turnId: string | undefined) => speakers.find((item) => item.id === turnId) ?? speakers[0],
+    [speakers],
+  )
 
   const initialTurn = computeTurnIndex(mission, slots)
   const [turnIndex, setTurnIndex] = useState(initialTurn)
   const [line, setLine] = useState(() =>
     initialTurn >= dialogue.turns.length
-      ? WELCOME_LINE
+      ? finishLineText
       : (dialogue.turns[initialTurn]?.npcText ?? ''),
   )
   const [face, setFace] = useState<FaceId>('default')
@@ -75,12 +105,18 @@ export function DialoguePage() {
   const timersRef = useRef<number[]>([])
   const stampSpeechRef = useRef<Promise<SpeakResult> | null>(null)
 
+  const shownTurn = dialogue.turns[Math.min(turnIndex, dialogue.turns.length - 1)]
+  const speaker = speakerFor(shownTurn?.speaker)
+  const speakerRef = useRef(speaker)
+  speakerRef.current = speaker
+  const background = shownTurn?.background ?? dialogue.background ?? DEFAULT_BACKGROUND
+
   useStopSpeechOnLeave()
 
-  /** James의 대사를 화면에 표시하고 읽어 줍니다. */
+  /** 지금 말하는 상대(James, Emma, Sarah…)의 대사를 화면에 표시하고 읽어 줍니다. */
   const say = useCallback((text: string) => {
     setLine(text)
-    return speak('james', text)
+    return speak(speakerRef.current.voice as TtsCharacter, text)
   }, [])
 
   const later = useCallback((fn: () => void, ms: number) => {
@@ -95,11 +131,16 @@ export function DialoguePage() {
   }, [])
 
   useEffect(() => {
-    void preloadImages(['/images/airport-bg.jpg'])
+    void preloadImages([
+      DEFAULT_BACKGROUND,
+      ...(dialogue.background ? [dialogue.background] : []),
+      ...dialogue.turns.flatMap((turn) => (turn.background ? [turn.background] : [])),
+      ...speakers.flatMap((item) => Object.values(item.images)),
+    ])
     return () => {
       clearLaterTimers()
     }
-  }, [clearLaterTimers])
+  }, [clearLaterTimers, dialogue.background, dialogue.turns, speakers])
 
   useEffect(() => {
     if (showStamp) return
@@ -234,20 +275,40 @@ export function DialoguePage() {
     if (!dialogue.turns[turnIndex + 1]) {
       later(() => {
         void afterSpeech(spoken).then(() => {
-          stampSpeechRef.current = say(WELCOME_LINE)
+          stampSpeechRef.current = say(finishLineText)
           setShowStamp(true)
         })
       }, REPLY_HOLD_MS)
       return
     }
 
+    // 장소나 말하는 사람이 바뀌면 화면을 어둡게 넘겨 자연스럽게 이어 줍니다.
+    const nextTurn = dialogue.turns[turnIndex + 1]
+    const sceneChanges =
+      (nextTurn.speaker ?? speakers[0].id) !== (turn.speaker ?? speakers[0].id) ||
+      (nextTurn.background ?? dialogue.background ?? DEFAULT_BACKGROUND) !== background
+
     later(() => {
-      void afterSpeech(spoken).then(() => setTurnIndex(turnIndex + 1))
+      void afterSpeech(spoken).then(() => {
+        if (!sceneChanges) {
+          setTurnIndex(turnIndex + 1)
+          return
+        }
+        const nextSpeaker = speakerFor(nextTurn.speaker)
+        void runPageTransition(
+          () => setTurnIndex(turnIndex + 1),
+          () =>
+            preloadImages([
+              ...(nextTurn.background ? [nextTurn.background] : []),
+              ...Object.values(nextSpeaker.images),
+            ]),
+        )
+      })
     }, REPLY_HOLD_MS)
   }
 
   const checkLabels = useMemo(
-    () => dialogue.slots.map((slot) => `${slots[slot.id] ? '☑' : '☐'} ${slot.label}`),
+    () => dialogue.slots.filter((slot) => !slot.hidden).map((slot) => `${slots[slot.id] ? '☑' : '☐'} ${slot.label}`),
     [dialogue.slots, slots],
   )
 
@@ -259,29 +320,36 @@ export function DialoguePage() {
 
   const currentTurn = dialogue.turns[turnIndex]
   const listenTarget = dialogue.turns[Math.min(turnIndex, dialogue.turns.length - 1)]
+  const fallbackHint =
+    mission.id === day1Mission.id
+      ? 'Listen to the officer’s question and choose a short, clear answer.'
+      : 'Listen to the question and choose a short, clear answer.'
   const currentHint = useMemo(() => {
-    if (!currentTurn) return 'Listen to the officer’s question and choose a short, clear answer.'
+    if (!currentTurn) return fallbackHint
     if (
       arrivalCardHint &&
       (currentTurn.id === 'ask-duration' || currentTurn.id === 'ask-lodging')
     ) {
       return arrivalCardHint
     }
-    return currentTurn.hint ?? 'Listen to the officer’s question and choose a short, clear answer.'
-  }, [arrivalCardHint, currentTurn])
+    return currentTurn.hint ?? fallbackHint
+  }, [arrivalCardHint, currentTurn, fallbackHint])
 
   return (
     <main className="dialogue-page talk-stage">
-      <img className="talk-bg" src="/images/airport-bg.jpg" alt="" />
-      {(['default', 'confused', 'great', 'surprised'] as const).map((id) => (
-        <img
-          key={id}
-          className={`talk-face talk-face--${id}${face === id ? ' is-on' : ''}`}
-          src={`/images/james-${id === 'default' ? 'default' : id}.png`}
-          alt={id === 'default' ? dialogue.npcName : ''}
-          draggable={false}
-        />
-      ))}
+      <img className="talk-bg" src={background} alt="" />
+      {FACE_IDS.filter((id) => speaker.images[id]).map((id) => {
+        const shown = speaker.images[face] ? face : 'default'
+        return (
+          <img
+            key={`${speaker.id}-${id}`}
+            className={`talk-face talk-face--${id}${speaker.layout === 'full' ? ' talk-face--full' : ''}${shown === id ? ' is-on' : ''}`}
+            src={speaker.images[id]}
+            alt={id === 'default' ? speaker.name : ''}
+            draggable={false}
+          />
+        )
+      })}
 
       <header className="explore-gallery-hud composite-hud talk-hud">
         <div className="talk-hud-spacer" aria-hidden="true" />
@@ -312,7 +380,7 @@ export function DialoguePage() {
       ) : null}
 
       <div className="talk-box">
-        <div className="talk-name">{dialogue.npcName}</div>
+        <div className="talk-name">{speaker.name}</div>
         <div className="talk-line" aria-live="polite">
           {line}
         </div>
@@ -323,7 +391,9 @@ export function DialoguePage() {
         <button
           type="button"
           className="talk-listen talk-btn"
-          onClick={() => listenTarget && void speak('james', listenTarget.npcText)}
+          onClick={() =>
+            listenTarget && void speak(speakerFor(listenTarget.speaker).voice as TtsCharacter, listenTarget.npcText)
+          }
         >
           ▶ Listen again
         </button>
@@ -331,7 +401,7 @@ export function DialoguePage() {
 
       {showStamp ? (
         <div className="talk-stamp" role="status">
-          APPROVED
+          {stampLabel}
         </div>
       ) : null}
 

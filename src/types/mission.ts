@@ -68,7 +68,33 @@ export type LockHotspot = HotspotBase & {
   requires: ClueId[];
 };
 
-export type Hotspot = ReadHotspot | ListenHotspot | LockHotspot;
+/** 단서는 아니지만 영어 표현을 배우는 안내문 (간판, 시계 등) */
+export type InfoHotspot = HotspotBase & {
+  type: "info";
+  /** 영어 원문 */
+  text: string;
+  /** 한국어 뜻 */
+  ko: string;
+  /** 짧은 사용 설명 */
+  note?: string;
+};
+
+export type Hotspot = ReadHotspot | ListenHotspot | LockHotspot | InfoHotspot;
+
+/** 단서를 모두 모은 뒤 서로 비교해 결론을 내리는 단계 */
+export type SceneDeduction = {
+  title: string;
+  /** 비교할 두 단서 */
+  left: { label: string; text: string };
+  right: { label: string; text: string };
+  question: string;
+  choices: QuizChoice[];
+  /** 정답 선택지의 id */
+  answer: string;
+  /** 정답 뒤에 보여줄 결론 (영어) */
+  conclusion: string;
+  conclusionKo: string;
+};
 
 /** 포인트 앤 클릭 탐색용 사물 (STEP 1~2: 클릭 → 임시 미션 팝업) */
 export type SceneInteractable = HotspotBase & {
@@ -99,10 +125,13 @@ export type SceneCompositeObject = {
   id: string;
   label?: string;
   kind: "interactive" | "decor";
-  image: string;
+  /** 없으면 배경 위의 투명한 클릭 영역 */
+  image?: string;
   leftPercent: number;
   topPercent: number;
   widthPercent: number;
+  /** 이미지가 없는 클릭 영역의 높이 */
+  heightPercent?: number;
   /** interactive일 때 연결할 `scene.hotspots` id */
   hotspotId?: string;
 };
@@ -110,6 +139,7 @@ export type SceneCompositeObject = {
 export type SceneComposite = {
   backgroundImage: string;
   objects: SceneCompositeObject[];
+  deduction?: SceneDeduction;
 };
 
 export type Scene = {
@@ -124,11 +154,27 @@ export type Scene = {
   hotspots: Hotspot[];
 };
 
-export type DialogueSlotId = "purpose" | "duration" | "lodging" | "declare";
+export type DialogueSlotId = string;
 
 export type DialogueSlot = {
   id: DialogueSlotId;
   label: string;
+  /** true면 대화 아래 체크 표시줄에 보이지 않습니다 */
+  hidden?: boolean;
+};
+
+export type DialogueFace = "default" | "confused" | "great" | "surprised";
+
+/** 대화 상대. 없으면 공항의 James를 씁니다. */
+export type DialogueSpeaker = {
+  id: string;
+  name: string;
+  /** 음성 목소리 이름 (ttsClient의 TtsCharacter) */
+  voice: string;
+  /** 표정별 이미지. default는 꼭 필요하고 나머지는 없으면 default를 씁니다 */
+  images: Partial<Record<DialogueFace, string>> & { default: string };
+  /** bust: 상반신을 크게(기본), full: 전신을 오른쪽에 세워서 */
+  layout?: "bust" | "full";
 };
 
 export type ChoiceQuality = "good" | "awkward" | "wrong";
@@ -143,6 +189,10 @@ export type DialogueChoice = {
 
 export type DialogueTurn = {
   id: string;
+  /** 이 턴의 상대 (`dialogue.speakers`의 id). 없으면 첫 번째 상대 */
+  speaker?: string;
+  /** 이 턴의 배경. 없으면 `dialogue.background` */
+  background?: string;
   npcText: string;
   /** 정답을 골랐을 때 NPC의 대답 */
   reply?: string;
@@ -153,6 +203,12 @@ export type DialogueTurn = {
 export type Dialogue = {
   npcName: string;
   goal: string;
+  speakers?: DialogueSpeaker[];
+  background?: string;
+  /** 마지막 질문을 마친 뒤 나오는 도장 글자 (기본 APPROVED) */
+  stampText?: string;
+  /** 도장이 나올 때 NPC가 하는 말 (기본: 입국 심사 마무리 인사) */
+  finishLine?: string;
   slots: DialogueSlot[];
   turns: DialogueTurn[];
 };
@@ -178,7 +234,36 @@ export type ExitSceneCopy = {
   keypadTitle?: string;
 };
 
+export type ExitRoom = {
+  id: string;
+  label: string;
+  /** 배경 대비 위치·크기 (%) */
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  /** 눌렀을 때 보여 줄 안내 */
+  message: string;
+  correct?: boolean;
+};
+
+export type ExitCelebration = {
+  kicker?: string;
+  title: string;
+  stampLabel: string;
+  stampValue: string;
+  /** 영어 한 줄 (선택) */
+  line?: string;
+  welcome: string;
+};
+
 export type ExitScene = {
+  /** rooms: 안내를 듣고 알맞은 방(구역)을 눌러 도착하는 방식. 없으면 문 + 키패드 */
+  mode?: "rooms";
+  rooms?: ExitRoom[];
+  /** rooms 방식에서 도착한 뒤 보여 줄 배경 */
+  arrivalBackground?: string;
+  celebration?: ExitCelebration;
   backgroundImage: string;
   announcement: {
     title: string;
@@ -199,7 +284,14 @@ export type MissionExit = {
   scene?: ExitScene;
 };
 
+export type MissionResultCopy = {
+  headline: string;
+  stampTop: string;
+  stampBottom: string;
+};
+
 export type Mission = {
+  result?: MissionResultCopy;
   id: MissionId;
   title: string;
   country: Destination;

@@ -1,0 +1,776 @@
+{
+  "id": "lodging-homestay",
+  "title": "숙소 찾기 탈출",
+  "country": {
+    "id": "new-zealand",
+    "name": "뉴질랜드"
+  },
+  "place": {
+    "id": "lodging",
+    "name": "숙소"
+  },
+  "intro": "택시 기사가 이름이 비슷한 호텔에 내려 줬어요. 호텔 간판, 예약서, 호스트의 문자에서 단서 세 개를 모아 잘못 온 걸 알아내세요. 호스트 가족을 만난 뒤 집에서 내 방을 찾아가면 성공이에요.",
+  "expressions": [
+    {
+      "en": "I have a reservation.",
+      "ko": "예약했어요.",
+      "usage": "호텔 체크인 때 직원에게 예약이 있다고 말하는 표현입니다."
+    },
+    {
+      "en": "I think I'm at the wrong place.",
+      "ko": "제가 잘못된 곳에 온 것 같아요.",
+      "usage": "장소를 잘못 찾아왔을 때 상황을 설명하는 표현입니다."
+    },
+    {
+      "en": "Could you call this number for me?",
+      "ko": "이 번호로 전화해 주시겠어요?",
+      "usage": "정중하게 도움을 부탁할 때 쓰는 표현입니다."
+    },
+    {
+      "en": "Are you Mrs. Taylor?",
+      "ko": "테일러 부인이세요?",
+      "usage": "처음 만나는 사람이 맞는지 이름으로 확인하는 질문입니다."
+    },
+    {
+      "en": "Where should I put my bag?",
+      "ko": "가방을 어디에 두면 될까요?",
+      "usage": "남의 집에서 짐을 둘 곳을 물을 때 쓰는 표현입니다."
+    },
+    {
+      "en": "Where is the kitchen?",
+      "ko": "부엌이 어디예요?",
+      "usage": "집 안 공간의 위치를 물을 때 쓰는 질문입니다."
+    }
+  ],
+  "vocabulary": [
+    {
+      "word": "reservation",
+      "meaning": "예약"
+    },
+    {
+      "word": "check in",
+      "meaning": "체크인하다"
+    },
+    {
+      "word": "wrong",
+      "meaning": "잘못된"
+    },
+    {
+      "word": "address",
+      "meaning": "주소"
+    },
+    {
+      "word": "homestay",
+      "meaning": "홈스테이"
+    },
+    {
+      "word": "host family",
+      "meaning": "호스트 가족"
+    },
+    {
+      "word": "kitchen",
+      "meaning": "부엌"
+    },
+    {
+      "word": "bathroom",
+      "meaning": "화장실"
+    },
+    {
+      "word": "upstairs",
+      "meaning": "위층"
+    },
+    {
+      "word": "shoes",
+      "meaning": "신발"
+    }
+  ],
+  "scene": {
+    "backgroundImage": "/images/lodging/lodging-hotel-lobby.jpg",
+    "exploreMode": "composite",
+    "composite": {
+      "backgroundImage": "/images/lodging/lodging-hotel-lobby.jpg",
+      "objects": [
+        {
+          "id": "sign",
+          "label": "호텔 간판 읽기",
+          "kind": "interactive",
+          "image": "/images/lodging/lodging-sign.png",
+          "leftPercent": 32.78,
+          "topPercent": 11.69,
+          "widthPercent": 51.79,
+          "hotspotId": "hotel-sign"
+        },
+        {
+          "id": "booking",
+          "label": "예약서 읽기",
+          "kind": "interactive",
+          "image": "/images/lodging/lodging-booking.png",
+          "leftPercent": 47,
+          "topPercent": 45.97,
+          "widthPercent": 12,
+          "hotspotId": "booking-paper"
+        },
+        {
+          "id": "phone",
+          "label": "문자 읽기",
+          "kind": "interactive",
+          "image": "/images/lodging/lodging-phone.png",
+          "leftPercent": 59.5,
+          "topPercent": 47.1,
+          "widthPercent": 12,
+          "hotspotId": "host-message"
+        },
+        {
+          "id": "keys",
+          "label": "객실 열쇠 보기",
+          "kind": "interactive",
+          "leftPercent": 43.6,
+          "topPercent": 29,
+          "widthPercent": 23,
+          "heightPercent": 20,
+          "hotspotId": "info-keys"
+        },
+        {
+          "id": "clock",
+          "label": "시계 보기",
+          "kind": "interactive",
+          "leftPercent": 71,
+          "topPercent": 28.5,
+          "widthPercent": 9.2,
+          "heightPercent": 16,
+          "hotspotId": "info-clock"
+        },
+        {
+          "id": "bell",
+          "label": "벨 보기",
+          "kind": "interactive",
+          "leftPercent": 71.5,
+          "topPercent": 49,
+          "widthPercent": 5,
+          "heightPercent": 6.3,
+          "hotspotId": "info-bell"
+        },
+        {
+          "id": "luggage",
+          "label": "여행 가방 보기",
+          "kind": "interactive",
+          "leftPercent": 17.8,
+          "topPercent": 56.7,
+          "widthPercent": 8.2,
+          "heightPercent": 30,
+          "hotspotId": "info-luggage"
+        }
+      ],
+      "deduction": {
+        "title": "Compare your clues",
+        "left": {
+          "label": "Hotel sign",
+          "text": "Harbour View Hotel"
+        },
+        "right": {
+          "label": "Your booking",
+          "text": "Taylor Family Homestay, 12 Rata Street"
+        },
+        "question": "Are the names the same?",
+        "choices": [
+          {
+            "id": "same",
+            "text": "Yes, they are the same."
+          },
+          {
+            "id": "diff",
+            "text": "No. I think I'm at the wrong place."
+          },
+          {
+            "id": "unknown",
+            "text": "I don't know. I'll sleep here."
+          }
+        ],
+        "answer": "diff",
+        "conclusion": "I think I'm at the wrong place.",
+        "conclusionKo": "호텔 이름과 예약 이름이 달라요. 잘못 온 거예요. 이 문장을 Emma에게 말해 보세요!"
+      }
+    },
+    "hotspots": [
+      {
+        "id": "hotel-sign",
+        "type": "read",
+        "label": "Hotel Sign",
+        "x": 50,
+        "y": 18,
+        "text": "Harbour View Hotel. Welcome to our hotel.",
+        "question": "What is the name of this hotel?",
+        "choices": [
+          {
+            "id": "harbour",
+            "text": "Harbour View Hotel"
+          },
+          {
+            "id": "taylor",
+            "text": "Taylor Family Homestay"
+          },
+          {
+            "id": "rata",
+            "text": "Rata Street Hotel"
+          }
+        ],
+        "answer": "harbour",
+        "clueId": "hotel",
+        "clueValue": "Harbour",
+        "hints": [
+          "이 호텔의 이름은 무엇인가요?",
+          "Read the big sign on the wall.",
+          "Harbour View Hotel"
+        ]
+      },
+      {
+        "id": "booking-paper",
+        "type": "read",
+        "label": "Your Booking",
+        "x": 53,
+        "y": 48,
+        "text": "Booking confirmation. Taylor Family Homestay, 12 Rata Street, Mt Eden. Host: Sarah Taylor.",
+        "question": "What is the name on your booking?",
+        "choices": [
+          {
+            "id": "taylor",
+            "text": "Taylor Family Homestay"
+          },
+          {
+            "id": "harbour",
+            "text": "Harbour View Hotel"
+          },
+          {
+            "id": "eden",
+            "text": "Mt Eden Hotel"
+          }
+        ],
+        "answer": "taylor",
+        "clueId": "booking",
+        "clueValue": "Taylor",
+        "hints": [
+          "예약서에 적힌 이름은 무엇인가요?",
+          "Look at the line under \"Homestay\".",
+          "Taylor Family Homestay"
+        ]
+      },
+      {
+        "id": "host-message",
+        "type": "read",
+        "label": "Message from Sarah",
+        "x": 65,
+        "y": 49,
+        "text": "Hi! I'm Sarah. I'm at 12 Rata Street. Call me: 021 555 0142.",
+        "question": "What is Sarah's phone number?",
+        "choices": [
+          {
+            "id": "n1",
+            "text": "021 555 0142"
+          },
+          {
+            "id": "n2",
+            "text": "021 555 0124"
+          },
+          {
+            "id": "n3",
+            "text": "12 Rata Street"
+          }
+        ],
+        "answer": "n1",
+        "clueId": "phone",
+        "clueValue": "0142",
+        "hints": [
+          "사라의 전화번호는 무엇인가요?",
+          "Look for the numbers after \"Call me\".",
+          "021 555 0142"
+        ]
+      },
+      {
+        "id": "info-keys",
+        "type": "info",
+        "label": "Room Keys",
+        "x": 55,
+        "y": 40,
+        "text": "Room keys are at the front desk.",
+        "ko": "객실 열쇠는 프런트 데스크에 있어요.",
+        "note": "key = 열쇠, front desk = 프런트 데스크"
+      },
+      {
+        "id": "info-clock",
+        "type": "info",
+        "label": "Clock",
+        "x": 75,
+        "y": 36,
+        "text": "Check-out time is 11 a.m.",
+        "ko": "체크아웃 시간은 오전 11시예요.",
+        "note": "check-out = 체크아웃(나가는 절차), check-in = 체크인(들어오는 절차)"
+      },
+      {
+        "id": "info-bell",
+        "type": "info",
+        "label": "Service Bell",
+        "x": 74,
+        "y": 52,
+        "text": "Please ring the bell for service.",
+        "ko": "도움이 필요하면 벨을 눌러 주세요.",
+        "note": "ring the bell = 벨을 누르다"
+      },
+      {
+        "id": "info-luggage",
+        "type": "info",
+        "label": "Luggage",
+        "x": 21,
+        "y": 70,
+        "text": "Please keep your luggage with you.",
+        "ko": "짐은 직접 가지고 계세요.",
+        "note": "luggage = 여행 가방, 짐"
+      }
+    ]
+  },
+  "dialogue": {
+    "npcName": "Emma",
+    "goal": "체크인하다 잘못 온 걸 알리고, 호스트 가족을 만나 집 안에서 필요한 말을 해 보세요.",
+    "speakers": [
+      {
+        "id": "emma",
+        "name": "Emma",
+        "voice": "emma",
+        "images": {
+          "default": "/images/lodging/lodging-emma-default.png",
+          "confused": "/images/lodging/lodging-emma-confused.png",
+          "surprised": "/images/lodging/lodging-emma-surprised.png",
+          "great": "/images/lodging/lodging-emma-great.png"
+        },
+        "layout": "bust"
+      },
+      {
+        "id": "sarah-hotel",
+        "name": "Sarah",
+        "voice": "sarah",
+        "images": {
+          "default": "/images/lodging/lodging-sarah-wave.png"
+        },
+        "layout": "full"
+      },
+      {
+        "id": "sarah-home",
+        "name": "Sarah",
+        "voice": "sarah",
+        "images": {
+          "default": "/images/lodging/lodging-sarah-welcome.png"
+        },
+        "layout": "full"
+      }
+    ],
+    "background": "/images/lodging/lodging-hotel-lobby.jpg",
+    "stampText": "GOT IT!",
+    "finishLine": "Go ahead. I'll wait right here.",
+    "slots": [
+      {
+        "id": "reservation",
+        "label": "Check-in"
+      },
+      {
+        "id": "booking",
+        "label": "Booking",
+        "hidden": true
+      },
+      {
+        "id": "problem",
+        "label": "Problem"
+      },
+      {
+        "id": "help",
+        "label": "Help",
+        "hidden": true
+      },
+      {
+        "id": "host",
+        "label": "Host"
+      },
+      {
+        "id": "ride",
+        "label": "Ride",
+        "hidden": true
+      },
+      {
+        "id": "bag",
+        "label": "Bag",
+        "hidden": true
+      },
+      {
+        "id": "kitchen",
+        "label": "Kitchen",
+        "hidden": true
+      },
+      {
+        "id": "room",
+        "label": "Room"
+      }
+    ],
+    "turns": [
+      {
+        "id": "ask-reservation",
+        "npcText": "Hello! Welcome to Harbour View Hotel. Do you have a reservation?",
+        "reply": "Thank you. Let me check the computer.",
+        "hint": "Start with: Yes, I have …",
+        "choices": [
+          {
+            "id": "ask-reservation-good",
+            "text": "Yes, I have a reservation.",
+            "slot": "reservation",
+            "quality": "good",
+            "naturalVersion": "Yes, I have a reservation."
+          },
+          {
+            "id": "ask-reservation-awkward",
+            "text": "The lobby is very nice.",
+            "slot": "reservation",
+            "quality": "awkward",
+            "naturalVersion": "Yes, I have a reservation."
+          },
+          {
+            "id": "ask-reservation-wrong",
+            "text": "I'm a taxi driver.",
+            "slot": "reservation",
+            "quality": "wrong",
+            "naturalVersion": "Yes, I have a reservation."
+          }
+        ]
+      },
+      {
+        "id": "ask-booking",
+        "npcText": "Sorry, I can't find your name. Can I see your booking?",
+        "reply": "Thank you. Hmm, let me look at this.",
+        "hint": "Start with: Sure. Here is …",
+        "choices": [
+          {
+            "id": "ask-booking-good",
+            "text": "Sure. Here is my booking.",
+            "slot": "booking",
+            "quality": "good",
+            "naturalVersion": "Sure. Here is my booking."
+          },
+          {
+            "id": "ask-booking-awkward",
+            "text": "I'd like some coffee.",
+            "slot": "booking",
+            "quality": "awkward",
+            "naturalVersion": "Sure. Here is my booking."
+          },
+          {
+            "id": "ask-booking-wrong",
+            "text": "I don't have a name.",
+            "slot": "booking",
+            "quality": "wrong",
+            "naturalVersion": "Sure. Here is my booking."
+          }
+        ]
+      },
+      {
+        "id": "ask-problem",
+        "npcText": "Hmm, this is a homestay address. Is something wrong?",
+        "reply": "Oh no, the taxi must have dropped you at the wrong hotel.",
+        "hint": "Start with: I think I'm …",
+        "choices": [
+          {
+            "id": "ask-problem-good",
+            "text": "I think I'm at the wrong place.",
+            "slot": "problem",
+            "quality": "good",
+            "naturalVersion": "I think I'm at the wrong place."
+          },
+          {
+            "id": "ask-problem-awkward",
+            "text": "This hotel has a nice sign.",
+            "slot": "problem",
+            "quality": "awkward",
+            "naturalVersion": "I think I'm at the wrong place."
+          },
+          {
+            "id": "ask-problem-wrong",
+            "text": "I'd like a bigger room.",
+            "slot": "problem",
+            "quality": "wrong",
+            "naturalVersion": "I think I'm at the wrong place."
+          }
+        ]
+      },
+      {
+        "id": "ask-help",
+        "npcText": "Oh no! How can I help you?",
+        "reply": "Of course. Let me call Sarah right now.",
+        "hint": "Start with: Could you …",
+        "choices": [
+          {
+            "id": "ask-help-good",
+            "text": "Could you call this number for me?",
+            "slot": "help",
+            "quality": "good",
+            "naturalVersion": "Could you call this number for me?"
+          },
+          {
+            "id": "ask-help-awkward",
+            "text": "Could you carry my bag to the beach?",
+            "slot": "help",
+            "quality": "awkward",
+            "naturalVersion": "Could you call this number for me?"
+          },
+          {
+            "id": "ask-help-wrong",
+            "text": "I want to stay here for a week.",
+            "slot": "help",
+            "quality": "wrong",
+            "naturalVersion": "Could you call this number for me?"
+          }
+        ]
+      },
+      {
+        "id": "host-greet",
+        "speaker": "sarah-hotel",
+        "background": "/images/lodging/lodging-hotel-entrance.jpg",
+        "npcText": "Hi! Are you the new student? I'm Sarah, your host mum.",
+        "reply": "Please, call me Sarah! Nice to meet you.",
+        "hint": "Start with: Yes, I am. Are you …",
+        "choices": [
+          {
+            "id": "host-greet-good",
+            "text": "Yes, I am. Are you Mrs. Taylor?",
+            "slot": "host",
+            "quality": "good",
+            "naturalVersion": "Yes, I am. Are you Mrs. Taylor?"
+          },
+          {
+            "id": "host-greet-awkward",
+            "text": "Hello, I am the hotel manager.",
+            "slot": "host",
+            "quality": "awkward",
+            "naturalVersion": "Yes, I am. Are you Mrs. Taylor?"
+          },
+          {
+            "id": "host-greet-wrong",
+            "text": "No, I am Emma.",
+            "slot": "host",
+            "quality": "wrong",
+            "naturalVersion": "Yes, I am. Are you Mrs. Taylor?"
+          }
+        ]
+      },
+      {
+        "id": "host-ride",
+        "speaker": "sarah-hotel",
+        "background": "/images/lodging/lodging-hotel-entrance.jpg",
+        "npcText": "Sorry about the mix-up. Shall we go home?",
+        "reply": "No worries. Let's go!",
+        "hint": "Start with: Yes, thank you for …",
+        "choices": [
+          {
+            "id": "host-ride-good",
+            "text": "Yes, thank you for picking me up.",
+            "slot": "ride",
+            "quality": "good",
+            "naturalVersion": "Yes, thank you for picking me up."
+          },
+          {
+            "id": "host-ride-awkward",
+            "text": "Please wait here until tomorrow.",
+            "slot": "ride",
+            "quality": "awkward",
+            "naturalVersion": "Yes, thank you for picking me up."
+          },
+          {
+            "id": "host-ride-wrong",
+            "text": "I'll take the bus alone.",
+            "slot": "ride",
+            "quality": "wrong",
+            "naturalVersion": "Yes, thank you for picking me up."
+          }
+        ]
+      },
+      {
+        "id": "home-shoes",
+        "speaker": "sarah-home",
+        "background": "/images/lodging/lodging-homestay-interior.jpg",
+        "npcText": "Come in! You can leave your shoes here.",
+        "reply": "Just put it by the sofa for now.",
+        "hint": "Start with: Okay. Where should I …",
+        "choices": [
+          {
+            "id": "home-shoes-good",
+            "text": "Okay. Where should I put my bag?",
+            "slot": "bag",
+            "quality": "good",
+            "naturalVersion": "Okay. Where should I put my bag?"
+          },
+          {
+            "id": "home-shoes-awkward",
+            "text": "I'll wear my shoes inside.",
+            "slot": "bag",
+            "quality": "awkward",
+            "naturalVersion": "Okay. Where should I put my bag?"
+          },
+          {
+            "id": "home-shoes-wrong",
+            "text": "Where is the airport?",
+            "slot": "bag",
+            "quality": "wrong",
+            "naturalVersion": "Okay. Where should I put my bag?"
+          }
+        ]
+      },
+      {
+        "id": "home-kitchen",
+        "speaker": "sarah-home",
+        "background": "/images/lodging/lodging-homestay-interior.jpg",
+        "npcText": "Make yourself at home! Do you need anything?",
+        "reply": "It's just over there. Help yourself to some water!",
+        "hint": "Start with: Where is …",
+        "choices": [
+          {
+            "id": "home-kitchen-good",
+            "text": "Where is the kitchen? I'm thirsty.",
+            "slot": "kitchen",
+            "quality": "good",
+            "naturalVersion": "Where is the kitchen? I'm thirsty."
+          },
+          {
+            "id": "home-kitchen-awkward",
+            "text": "The sofa is a bicycle.",
+            "slot": "kitchen",
+            "quality": "awkward",
+            "naturalVersion": "Where is the kitchen? I'm thirsty."
+          },
+          {
+            "id": "home-kitchen-wrong",
+            "text": "I want to cook a whole turkey now.",
+            "slot": "kitchen",
+            "quality": "wrong",
+            "naturalVersion": "Where is the kitchen? I'm thirsty."
+          }
+        ]
+      },
+      {
+        "id": "home-room",
+        "speaker": "sarah-home",
+        "background": "/images/lodging/lodging-homestay-interior.jpg",
+        "npcText": "Let me show you around. Do you have any questions?",
+        "reply": "Your room is upstairs, the second door. Can you find it?",
+        "hint": "Start with: Thank you. Which …",
+        "choices": [
+          {
+            "id": "home-room-good",
+            "text": "Thank you. Which room is mine?",
+            "slot": "room",
+            "quality": "good",
+            "naturalVersion": "Thank you. Which room is mine?"
+          },
+          {
+            "id": "home-room-awkward",
+            "text": "I'll sleep on the sofa tonight.",
+            "slot": "room",
+            "quality": "awkward",
+            "naturalVersion": "Thank you. Which room is mine?"
+          },
+          {
+            "id": "home-room-wrong",
+            "text": "Is this the hotel desk?",
+            "slot": "room",
+            "quality": "wrong",
+            "naturalVersion": "Thank you. Which room is mine?"
+          }
+        ]
+      }
+    ]
+  },
+  "exit": {
+    "requiredClueIds": [
+      "hotel",
+      "booking",
+      "phone"
+    ],
+    "requiredLockId": "",
+    "requireDialogue": true,
+    "message": "호스트 가족을 만나 집에 도착했고, 내 방을 찾았습니다.",
+    "scene": {
+      "mode": "rooms",
+      "backgroundImage": "/images/lodging/lodging-homestay-interior.jpg",
+      "arrivalBackground": "/images/lodging/lodging-homestay-bedroom.jpg",
+      "announcement": {
+        "title": "Sarah says",
+        "text": "Your room is upstairs, the second door.",
+        "speechLang": "en-NZ"
+      },
+      "keypadChoices": [],
+      "correctDoor": 0,
+      "objects": [],
+      "copy": {
+        "idle": "Where is your room? Listen to Sarah, then tap the place.",
+        "lockedDoor": "Listen to Sarah again.",
+        "wrongKeypad": "Listen to Sarah again.",
+        "success": "You found your room!",
+        "hintStatus": "Tap Listen to hear Sarah again."
+      },
+      "rooms": [
+        {
+          "id": "front-door",
+          "label": "Front door",
+          "left": 0,
+          "top": 0,
+          "width": 10,
+          "height": 90,
+          "message": "That's the front door. Your room is upstairs."
+        },
+        {
+          "id": "living-room",
+          "label": "Living room",
+          "left": 20,
+          "top": 44,
+          "width": 23,
+          "height": 22,
+          "message": "That's the living room. Listen to Sarah again."
+        },
+        {
+          "id": "kitchen",
+          "label": "Kitchen",
+          "left": 50,
+          "top": 24,
+          "width": 25,
+          "height": 40,
+          "message": "That's the kitchen. Listen to Sarah again."
+        },
+        {
+          "id": "bathroom",
+          "label": "Bathroom",
+          "left": 77.5,
+          "top": 19.5,
+          "width": 9,
+          "height": 49,
+          "message": "That's the bathroom. Listen to Sarah again."
+        },
+        {
+          "id": "stairs",
+          "label": "Stairs",
+          "left": 88,
+          "top": 6,
+          "width": 12,
+          "height": 79,
+          "message": "Upstairs!",
+          "correct": true
+        }
+      ],
+      "celebration": {
+        "kicker": "CONGRATULATIONS!",
+        "title": "You found your room!",
+        "stampLabel": "ROOM",
+        "stampValue": "2",
+        "line": "Sarah gave you a warm welcome.",
+        "welcome": "Welcome home!"
+      }
+    }
+  },
+  "result": {
+    "headline": "You found your room!",
+    "stampTop": "MT EDEN",
+    "stampBottom": "ARRIVED"
+  }
+}

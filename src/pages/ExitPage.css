@@ -283,3 +283,59 @@
   cursor: pointer;
 }
 
+/* 숙소: 안내를 듣고 집 안에서 알맞은 곳을 누르는 출구 */
+.room-spot {
+  position: absolute;
+  z-index: 3;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.room-spot:hover,
+.room-spot:focus-visible {
+  outline: 3px solid rgba(255, 194, 61, 0.85);
+  outline-offset: -3px;
+  background: rgba(255, 224, 150, 0.14);
+}
+
+.room-spot.is-hint {
+  outline: 3px solid #ffc23d;
+  outline-offset: -3px;
+  background: rgba(255, 224, 150, 0.22);
+  animation: room-spot-pulse 0.9s ease-in-out infinite;
+}
+
+.room-listen {
+  position: absolute;
+  left: 50%;
+  bottom: 11.5%;
+  z-index: 8;
+  transform: translateX(-50%);
+  padding: 0.7cqw 2.4cqw;
+  border: 2px solid #e6c27a;
+  border-radius: 99px;
+  background: #6a2b2b;
+  color: #fff2d8;
+  font: inherit;
+  font-size: max(14px, 1.7cqw);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.room-listen:hover,
+.room-listen:focus-visible {
+  background: #7d3636;
+}
+
+.room-listen.is-hint {
+  filter: drop-shadow(0 0 10px #ffc23d);
+}
+
+@keyframes room-spot-pulse {
+  50% {
+    background: rgba(255, 224, 150, 0.36);
+  }
+}

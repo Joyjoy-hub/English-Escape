@@ -9,7 +9,9 @@ import { useSettingsStore } from '../../store/settingsStore'
 import { duckMusic } from '../bgm'
 import { applyEnglishVoice } from '../englishSpeech'
 
-export type TtsCharacter = 'james' | 'liam' | 'announcer' | 'study'
+export type TtsCharacter = 'james' | 'liam' | 'announcer' | 'study' | 'emma' | 'sarah'
+/** 서버(Edge Function)에 목소리가 등록된 캐릭터. emma·sarah는 Edge Function 재배포 후부터 서버 음성을 씁니다. */
+const SERVER_VOICES = new Set<TtsCharacter>(['james', 'liam', 'announcer', 'study', 'emma', 'sarah'])
 export type SpeakResult = 'ai' | 'browser' | 'muted' | 'failed' | 'stopped'
 
 /** AI 음성을 만들지 못했을 때 브라우저 기본 음성을 쓸지 여부. false면 무음입니다. */
@@ -119,6 +121,12 @@ export function speak(character: TtsCharacter, text: string, { rate = 1 } = {}):
       resolve(result)
     }
 
+    if (!SERVER_VOICES.has(character)) {
+      currentCharacter = character
+      playBrowserVoice(text, rate, done)
+      return
+    }
+
     loadAudio(character, text).then(
       (url) => {
         if (mine !== ticket) return
@@ -146,6 +154,7 @@ export function speak(character: TtsCharacter, text: string, { rate = 1 } = {}):
  * 실패하면 멈춥니다. 재생은 하지 않습니다.
  */
 export async function preloadSpeech(character: TtsCharacter, texts: string[]): Promise<void> {
+  if (!SERVER_VOICES.has(character)) return
   for (const text of texts) {
     if (!useSettingsStore.getState().soundEnabled) return
     try {

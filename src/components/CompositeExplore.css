@@ -105,3 +105,113 @@
 .explore-screen--composite .explore-gallery-hud > * {
   pointer-events: auto;
 }
+
+.composite-next {
+  position: absolute;
+  right: 2%;
+  bottom: 13%;
+  z-index: 9;
+  padding: 0.9cqw 2.4cqw;
+  border: 2px solid #e6c27a;
+  border-radius: 99px;
+  background: #6a2b2b;
+  color: #fff2d8;
+  font: inherit;
+  font-size: max(14px, 1.8cqw);
+  font-weight: 700;
+  cursor: pointer;
+  animation: composite-next-in 0.3s ease both;
+}
+
+.composite-next:hover,
+.composite-next:focus-visible {
+  background: #7d3636;
+}
+
+@keyframes composite-next-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 이미지 없이 배경 위에 놓인 투명 클릭 영역 */
+.composite-obj--zone {
+  border-radius: 10px;
+}
+
+.composite-obj--zone:hover,
+.composite-obj--zone:focus-visible,
+.composite-obj--zone.is-hint {
+  background: rgba(255, 210, 100, 0.18);
+  box-shadow: 0 0 0 2px rgba(255, 194, 61, 0.8);
+}
+
+.composite-obj--zone.is-done {
+  box-shadow: 0 0 0 2px rgba(120, 220, 140, 0.5);
+  filter: none;
+}
+
+.composite-obj--zone.is-hint {
+  animation: composite-zone-pulse 0.9s ease-in-out 2;
+}
+
+@keyframes composite-zone-pulse {
+  50% {
+    background: rgba(255, 210, 100, 0.35);
+  }
+}
+
+.composite-compare {
+  position: absolute;
+  right: 2%;
+  bottom: 13%;
+  z-index: 9;
+  padding: 0.9cqw 2.4cqw;
+  border: 2px solid #e6c27a;
+  border-radius: 99px;
+  background: #2f5a3a;
+  color: #fff2d8;
+  font: inherit;
+  font-size: max(14px, 1.8cqw);
+  font-weight: 700;
+  cursor: pointer;
+  animation: composite-next-in 0.3s ease both;
+}
+
+.composite-compare:hover,
+.composite-compare:focus-visible {
+  background: #3b7049;
+}
+
+.deduction-compare {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.deduction-card {
+  flex: 1;
+  padding: 10px 12px;
+  border: 2px dashed #c9a15c;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.deduction-text {
+  margin: 4px 0 0;
+  font-weight: 700;
+}
+
+.deduction-vs {
+  align-self: center;
+  font-weight: 800;
+  color: #8a2f2f;
+}

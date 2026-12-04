@@ -17,7 +17,19 @@ const { dialogue: liam } = await loadTs('src/components/liam-dialogue/dialogueDa
 
 const turns = day1.dialogue.turns
 const retries = [officer.RETRY_AWKWARD, officer.RETRY_WRONG_FIRST, officer.RETRY_WRONG_AGAIN]
-const missions = [day1, departure]
+const lodging = JSON.parse(read('src/data/missions/lodging-homestay.json'))
+const missions = [day1, departure, lodging]
+
+// 숙소 미션: 턴마다 말하는 사람(emma / sarah)의 목소리로 읽습니다.
+const lodgingVoice = (turn) =>
+  lodging.dialogue.speakers.find((s) => s.id === (turn.speaker ?? lodging.dialogue.speakers[0].id))?.voice ?? 'emma'
+const lodgingLines = { emma: [], sarah: [] }
+for (const turn of lodging.dialogue.turns) {
+  lodgingLines[lodgingVoice(turn)].push(turn.npcText, turn.reply, ...retries.map((retry) => `${retry} ${turn.npcText}`))
+}
+const lastTurn = lodging.dialogue.turns.at(-1)
+lodgingLines[lodgingVoice(lastTurn)].push(lodging.dialogue.finishLine)
+lodgingLines.sarah.push(lodging.exit.scene.announcement.text)
 
 const lines = {
   james: [
@@ -25,6 +37,8 @@ const lines = {
     officer.THANK_LINE,
     officer.WELCOME_LINE,
   ],
+  emma: lodgingLines.emma,
+  sarah: lodgingLines.sarah,
   liam: [liam.intro, liam.retry, liam.directions],
   announcer: [
     day1.exit.scene.announcement.text,
@@ -33,6 +47,7 @@ const lines = {
   study: [
     ...missions.flatMap((m) => [...(m.expressions ?? []).map((e) => e.en), ...(m.vocabulary ?? []).map((v) => v.word)]),
     ...turns.flatMap((turn) => turn.choices.map((choice) => choice.naturalVersion)),
+    ...lodging.dialogue.turns.flatMap((turn) => turn.choices.map((choice) => choice.naturalVersion)),
     ...(departure.puzzles ?? []).map((puzzle) => puzzle.line),
   ],
 }

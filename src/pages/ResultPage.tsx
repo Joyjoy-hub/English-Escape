@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
-import { day1Mission } from '../data/missions/day1'
+import { resolveMission } from '../data/missions/resolveMission'
 import { speak, useStopSpeechOnLeave } from '../lib/tts/ttsClient'
 import { useGameStore } from '../store/gameStore'
 import { useReviewStore } from '../store/reviewStore'
@@ -31,7 +31,8 @@ export function ResultPage() {
   const mistakes = useGameStore((state) => state.mistakes)
   const addReviewItems = useReviewStore((state) => state.addReviewItems)
   const navigate = useNavigate()
-  const mission = !storedMission || storedMission.id === day1Mission.id ? day1Mission : storedMission
+  const mission = resolveMission(storedMission)
+  const resultCopy = mission.result ?? { headline: 'You escaped the airport!', stampTop: 'AUCKLAND', stampBottom: 'ESCAPED' }
   const stars = starRating(hintCount, mistakes.length)
   const [reviewReady, setReviewReady] = useState(() => useReviewStore.persist.hasHydrated())
   const [tab, setTab] = useState<ResultTab>('phrases')
@@ -100,11 +101,11 @@ export function ResultPage() {
           <div className="rs-pages">
             <section className="rs-left">
               <div className="rs-stamp">
-                <span>AUCKLAND</span>
+                <span>{resultCopy.stampTop}</span>
                 <b>good!</b>
-                <span>ESCAPED</span>
+                <span>{resultCopy.stampBottom}</span>
               </div>
-              <p className="rs-escaped">You escaped the airport!</p>
+              <p className="rs-escaped">{resultCopy.headline}</p>
               <p className="rs-stars" role="img" aria-label={`별 ${stars}개`}>
                 {[1, 2, 3].map((value) => (
                   <svg key={value} viewBox="0 0 24 24" className={value <= stars ? 'is-on' : undefined} aria-hidden="true">

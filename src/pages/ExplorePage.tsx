@@ -457,6 +457,7 @@ function LegacyExplore({ mission: currentMission }: LegacyExploreProps) {
       if (hotspot.type === 'lock') {
         return unlockedLockIds.includes(hotspot.id) ? [hotspot.id] : []
       }
+      if (hotspot.type === 'info') return []
       return clues.some((clue) => clue.id === hotspot.clueId) ? [hotspot.id] : []
     })
     const departureDone = departure.scene.hotspots
