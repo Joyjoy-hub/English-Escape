@@ -46,6 +46,9 @@ function defaultSpeaker(name: string): DialogueSpeaker {
 
 const DEFAULT_BACKGROUND = '/images/airport-bg.jpg'
 
+/** door-bell.mp3 길이(약 1.9초)에서 화면이 어두워지는 시간(0.4초)을 뺀 값 */
+const DOORBELL_HOLD_MS = 1500
+
 function afterSpeech(spoken: Promise<SpeakResult> | null) {
   const limit = new Promise((resolve) => window.setTimeout(resolve, SPEECH_WAIT_MAX_MS))
   return Promise.race([spoken ?? Promise.resolve(), limit])
@@ -302,6 +305,11 @@ export function DialoguePage() {
               ...(nextTurn.background ? [nextTurn.background] : []),
               ...Object.values(nextSpeaker.images),
             ]),
+          // 새 인물이 등장하면 초인종, 같은 인물이 장소만 옮기면 발소리
+          // 초인종이 울리는 동안 화면을 까맣게 두었다가, 소리가 끝날 때 Sarah가 나타나게 합니다.
+          nextSpeaker.voice !== speakerFor(turn.speaker).voice
+            ? { sfx: 'doorBell', holdMs: DOORBELL_HOLD_MS }
+            : { sfx: 'footsteps' },
         )
       })
     }, REPLY_HOLD_MS)

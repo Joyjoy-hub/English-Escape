@@ -1,0 +1,73 @@
+.notice-card {
+  position: relative;
+  width: min(86vw, 520px);
+  padding: 30px 22px 18px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #fffaf0 0%, #f3e6c8 100%);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(150, 110, 50, 0.25);
+  text-align: center;
+  transform: rotate(-0.6deg);
+}
+
+.notice-card__pin {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a7a 0%, #c0392b 55%, #7d1f16 100%);
+  box-shadow: 0 5px 6px rgba(0, 0, 0, 0.45);
+}
+
+.notice-card__frame {
+  padding: 18px 16px 20px;
+  border: 3px double #b78a3c;
+  border-radius: 4px;
+}
+
+.notice-card__heading {
+  margin: 0;
+  color: #8a2f2f;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+}
+
+.notice-card__rule {
+  margin: 6px 0 12px;
+  color: #b78a3c;
+  font-size: 13px;
+}
+
+.notice-card__text {
+  margin: 0;
+  color: #2b1d10;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(22px, 3.6vw, 30px);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.notice-card__close {
+  margin-top: 14px;
+  padding: 6px 22px;
+  border: 2px solid #c9a15c;
+  border-radius: 99px;
+  background: #6a2b2b;
+  color: #fff2d8;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notice-card__close:hover,
+.notice-card__close:focus-visible {
+  background: #7d3636;
+}

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { playSfx, stopSfx } from '../lib/sfx'
+import { playSfx, stopSfx, type SfxName } from '../lib/sfx'
 
 type PageTransitionStore = {
   active: boolean
@@ -51,6 +51,10 @@ export function preloadImages(urls: string[]): Promise<void> {
 
 type PageTransitionOptions = {
   alreadyLocked?: boolean
+  /** 전환 중에 들려줄 효과음. 기본은 발소리 */
+  sfx?: SfxName
+  /** 화면이 까맣게 된 뒤 장면을 바꾸기 전까지 더 기다릴 시간(ms) */
+  holdMs?: number
 }
 
 export async function runPageTransition(
@@ -62,18 +66,21 @@ export async function runPageTransition(
   if (store.active && !options?.alreadyLocked) return
   if (!options?.alreadyLocked) store.begin()
   const fadeMs = prefersReducedMotion() ? 150 : FADE_MS
+  const sfx = options?.sfx ?? 'footsteps'
   try {
     store.setOverlayVisible(true)
-    playSfx('footsteps')
+    playSfx(sfx)
     await nextFrame()
     await sleep(fadeMs)
     await preload?.()
+    if (options?.holdMs) await sleep(options.holdMs)
     await onMidpoint()
     await nextFrame()
     await nextFrame()
     await sleep(fadeMs)
   } finally {
-    stopSfx('footsteps')
+    // 발소리는 전환이 끝나면 멈춥니다. 초인종은 짧은 소리라 끝까지 울립니다.
+    if (sfx === 'footsteps') stopSfx(sfx)
     if (!options?.alreadyLocked) store.end()
   }
 }

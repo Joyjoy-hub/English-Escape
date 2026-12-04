@@ -215,3 +215,28 @@
   font-weight: 800;
   color: #8a2f2f;
 }
+
+.deduction-ok {
+  display: block;
+  margin: 14px auto 4px;
+  padding: 10px 36px;
+  border: 2px solid #e6c27a;
+  border-radius: 99px;
+  background: #6a2b2b;
+  color: #fff2d8;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  animation: composite-next-in 0.3s ease both;
+}
+
+.deduction-ok:hover,
+.deduction-ok:focus-visible {
+  background: #7d3636;
+}
+
+.deduction-ok:active {
+  transform: scale(0.97);
+}

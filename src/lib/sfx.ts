@@ -2,17 +2,19 @@
  * 효과음. 설정의 Sound(soundEnabled)를 끄면 나지 않습니다.
  *  - click         : 버튼을 누를 때  → public/audio/click.mp3
  *  - footsteps     : 장면을 옮겨 갈 때(화면이 어두워졌다 밝아지는 동안) → public/audio/footsteps.mp3
+ *  - doorBell      : 새 인물이 찾아올 때(Emma → Sarah)   → public/audio/door-bell-once.mp3
  *  - escapeSuccess : 공항 탈출 성공 팝업   → public/audio/escape-success.mp3
  * 파일이 없거나 재생이 막혀 있어도 조용히 넘어갑니다.
  */
 import { useSettingsStore } from '../store/settingsStore'
 import { holdMusic } from './bgm'
 
-export type SfxName = 'click' | 'footsteps' | 'escapeSuccess'
+export type SfxName = 'click' | 'footsteps' | 'doorBell' | 'escapeSuccess'
 
 const FILES: Record<SfxName, { src: string; volume: number }> = {
   click: { src: '/audio/click.mp3', volume: 0.7 },
   footsteps: { src: '/audio/footsteps.mp3', volume: 0.5 },
+  doorBell: { src: '/audio/door-bell-once.mp3', volume: 0.8 },
   escapeSuccess: { src: '/audio/escape-success.mp3', volume: 0.75 },
 }
 

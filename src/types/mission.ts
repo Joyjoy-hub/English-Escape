@@ -71,12 +71,8 @@ export type LockHotspot = HotspotBase & {
 /** 단서는 아니지만 영어 표현을 배우는 안내문 (간판, 시계 등) */
 export type InfoHotspot = HotspotBase & {
   type: "info";
-  /** 영어 원문 */
+  /** 공지 문구 (영어) */
   text: string;
-  /** 한국어 뜻 */
-  ko: string;
-  /** 짧은 사용 설명 */
-  note?: string;
 };
 
 export type Hotspot = ReadHotspot | ListenHotspot | LockHotspot | InfoHotspot;

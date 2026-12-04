@@ -88,11 +88,12 @@ export function DeductionModal({ deduction, onClose, onSolved }: DeductionModalP
               <strong>{deduction.conclusion}</strong>
               <br />
               {deduction.conclusionKo}
-              <br />
-              <button type="button" className="hotspot-modal-close" onClick={onClose}>
-                OK
-              </button>
             </div>
+          ) : null}
+          {solved ? (
+            <button type="button" className="deduction-ok" onClick={onClose}>
+              OK →
+            </button>
           ) : null}
         </div>
       </div>

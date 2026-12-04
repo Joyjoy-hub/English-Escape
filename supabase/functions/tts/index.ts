@@ -133,6 +133,7 @@ const LINES: Record<Character, string[]> = {
     "Are you Mrs. Taylor?",
     "Where should I put my bag?",
     "Where is the kitchen?",
+    "Help yourself.",
     "reservation",
     "check in",
     "wrong",
