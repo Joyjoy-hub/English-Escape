@@ -299,8 +299,20 @@ export type MissionResultCopy = {
   stampBottom: string;
 };
 
+/** 학습 화면 위쪽 안내판 문구. 없으면 공항(SEOUL → AUCKLAND, ARRIVALS) 모양 */
+export type MissionLearnBoard = {
+  /** 안내판 큰 제목 (영문 대문자) */
+  title: string;
+  /** 경로 막대 왼쪽·오른쪽 끝 글자 */
+  from: string;
+  to: string;
+  /** plane: 비행기(공항), house: 열쇠 제목 + 집 아이콘 */
+  style?: "plane" | "house";
+};
+
 export type Mission = {
   result?: MissionResultCopy;
+  learnBoard?: MissionLearnBoard;
   id: MissionId;
   title: string;
   country: Destination;

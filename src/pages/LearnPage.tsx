@@ -10,6 +10,14 @@ import './LearnBoard.css'
 /** 화면 전환이 끝난 뒤에 읽기 시작합니다. */
 const AUTO_SPEAK_DELAY_MS = 350
 
+const PLANE_PATH =
+  'M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'
+const PLANE_TITLE_PATH =
+  'M2.5 19h19v2h-19zM22 9.7c-.2-.8-1-1.3-1.8-1.1l-5.3 1.4-6.9-6.4-1.9.5 4.1 7.2-5 1.3-2-1.5-1.4.4 2.6 4.5 16.5-4.4c.8-.3 1.3-1.1 1.1-1.9z'
+const HOUSE_PATH = 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z'
+const KEY_PATH =
+  'M12.65 10A5.99 5.99 0 0 0 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6a5.99 5.99 0 0 0 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z'
+
 function SpeakerIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -31,6 +39,8 @@ export function LearnPage() {
   const safeIndex = Math.min(index, Math.max(expressions.length - 1, 0))
   const current = expressions[safeIndex]
   const note = current ? learnNotes[current.en] : undefined
+  const board = activeMission.learnBoard ?? { title: 'ARRIVALS', from: 'SEOUL', to: 'AUCKLAND', style: 'plane' as const }
+  const isHouse = board.style === 'house'
   const isLast = safeIndex >= expressions.length - 1
   const progress = expressions.length > 1 ? safeIndex / (expressions.length - 1) : 1
   const currentText = current?.en
@@ -80,14 +90,14 @@ export function LearnPage() {
           <button type="button" className="arrivals-back" aria-label="Back to places" onClick={goToPlaces}>
             ←
           </button>
-          <span>SEOUL</span>
-          <div className="arrivals-track" aria-hidden="true">
+          <span>{board.from}</span>
+          <div className={`arrivals-track${isHouse ? ' arrivals-track--house' : ''}`} aria-hidden="true">
             <div className="arrivals-track-done" />
             <svg viewBox="0 0 24 24">
-              <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" />
+              <path d={isHouse ? HOUSE_PATH : PLANE_PATH} />
             </svg>
           </div>
-          <span>AUCKLAND</span>
+          <span>{board.to}</span>
         </header>
 
         <div className="arrivals-body">
@@ -95,10 +105,10 @@ export function LearnPage() {
             <div className="arrivals-board-head">
               <div className="arrivals-title">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M2.5 19h19v2h-19zM22 9.7c-.2-.8-1-1.3-1.8-1.1l-5.3 1.4-6.9-6.4-1.9.5 4.1 7.2-5 1.3-2-1.5-1.4.4 2.6 4.5 16.5-4.4c.8-.3 1.3-1.1 1.1-1.9z" />
+                  <path d={isHouse ? KEY_PATH : PLANE_TITLE_PATH} />
                 </svg>
-                <h1 aria-label="Arrivals">
-                  {'ARRIVALS'.split('').map((letter, i) => (
+                <h1 aria-label={board.title}>
+                  {board.title.split('').map((letter, i) => (
                     <span key={i} aria-hidden="true">
                       {letter}
                     </span>

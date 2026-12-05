@@ -781,5 +781,11 @@
     "headline": "You found your room!",
     "stampTop": "MT EDEN",
     "stampBottom": "ARRIVED"
+  },
+  "learnBoard": {
+    "title": "CHECK-IN",
+    "from": "HOTEL",
+    "to": "HOME",
+    "style": "house"
   }
 }
