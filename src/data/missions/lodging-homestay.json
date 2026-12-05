@@ -43,8 +43,8 @@
     },
     {
       "en": "Help yourself.",
-      "ko": "마음껏 드세요.",
-      "usage": "호스트가 음식이나 음료를 편하게 가져다 먹으라고 할 때 쓰는 말입니다."
+      "ko": "편하게 가져다 드세요. (마음껏 쓰세요)",
+      "usage": "허락이나 도움을 구하지 않아도 음식·음료·물건을 편하게 가져다 먹거나 써도 된다고 할 때 씁니다. 예: Help yourself to a drink."
     }
   ],
   "vocabulary": [
@@ -762,6 +762,18 @@
         "stampValue": "2",
         "line": "Sarah gave you a warm welcome.",
         "welcome": "Welcome home!"
+      },
+      "landing": {
+        "image": "/images/lodging/lodging-homestay-landing.jpg",
+        "door": {
+          "left": 45,
+          "top": 6.4,
+          "width": 23.7,
+          "height": 81.4
+        },
+        "label": "Your room door",
+        "idle": "You're upstairs! Tap the door to open it.",
+        "opening": "Opening the door..."
       }
     }
   },

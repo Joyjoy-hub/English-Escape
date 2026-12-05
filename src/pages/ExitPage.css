@@ -339,3 +339,30 @@
     background: rgba(255, 224, 150, 0.36);
   }
 }
+
+/* 방 앞 화면: 문을 누르면 문 쪽으로 다가가며 방 안이 드러납니다. */
+.exit-bg--layer {
+  position: absolute;
+  inset: 0;
+}
+
+.exit-bg--landing {
+  transition:
+    transform 1s ease-in,
+    opacity 0.9s ease-in 0.1s;
+}
+
+.exit-bg--landing.is-opening {
+  transform: scale(2.6);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exit-bg--landing {
+    transition: opacity 0.4s ease;
+  }
+
+  .exit-bg--landing.is-opening {
+    transform: none;
+  }
+}

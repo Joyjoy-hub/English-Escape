@@ -257,6 +257,10 @@
   background: #1f4e79;
 }
 
+.arrivals-badge--host {
+  background: #8a4b1f;
+}
+
 .arrivals-badge--you {
   background: #2f5d3a;
 }

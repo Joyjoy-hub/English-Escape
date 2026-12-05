@@ -253,12 +253,25 @@ export type ExitCelebration = {
   welcome: string;
 };
 
+/** 계단을 오른 뒤 만나는 방 앞 화면. 문을 누르면 열리며 도착합니다. */
+export type ExitLanding = {
+  image: string;
+  /** 문 위치·크기 (%) */
+  door: { left: number; top: number; width: number; height: number };
+  label?: string;
+  /** 화면 아래에 보여 줄 안내 */
+  idle: string;
+  opening: string;
+};
+
 export type ExitScene = {
   /** rooms: 안내를 듣고 알맞은 방(구역)을 눌러 도착하는 방식. 없으면 문 + 키패드 */
   mode?: "rooms";
   rooms?: ExitRoom[];
   /** rooms 방식에서 도착한 뒤 보여 줄 배경 */
   arrivalBackground?: string;
+  /** 있으면 알맞은 곳(계단)을 누른 뒤 이 화면에서 문을 열어 도착합니다 */
+  landing?: ExitLanding;
   celebration?: ExitCelebration;
   backgroundImage: string;
   announcement: {

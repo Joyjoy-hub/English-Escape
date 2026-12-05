@@ -14,6 +14,8 @@ import '../CompositeExplore.css'
 import '../../pages/ExitPage.css'
 
 const ARRIVE_MS = 1100
+/** 문이 열리는 시간 */
+const DOOR_OPEN_MS = 1000
 
 const LISTEN_FIRST = 'Listen first. Tap the Listen button!'
 
@@ -39,6 +41,8 @@ export function RoomExit({ mission }: RoomExitProps) {
   const [kitOpen, setKitOpen] = useState(false)
   const [heard, setHeard] = useState(false)
   const [arrived, setArrived] = useState(false)
+  const [landing, setLanding] = useState(false)
+  const [opening, setOpening] = useState(false)
   const [celebrate, setCelebrate] = useState(false)
   const [hintListen, setHintListen] = useState(false)
   const [hintStairs, setHintStairs] = useState(false)
@@ -46,7 +50,11 @@ export function RoomExit({ mission }: RoomExitProps) {
 
   useEffect(() => {
     if (!scene) return
-    void preloadImages([scene.backgroundImage, ...(scene.arrivalBackground ? [scene.arrivalBackground] : [])])
+    void preloadImages([
+      scene.backgroundImage,
+      ...(scene.arrivalBackground ? [scene.arrivalBackground] : []),
+      ...(scene.landing ? [scene.landing.image] : []),
+    ])
     setStatus(scene.copy.idle)
   }, [scene])
 
@@ -77,9 +85,12 @@ export function RoomExit({ mission }: RoomExitProps) {
   }
 
   function handleHint() {
-    if (arrived) return
+    if (arrived || opening) return
     useHint()
-    if (heard) {
+    if (landing) {
+      setHintStairs(true)
+      setStatus(exitScene.landing?.idle ?? '')
+    } else if (heard) {
       setHintStairs(true)
       setStatus(exitScene.copy.hintStatus)
     } else {
@@ -99,12 +110,37 @@ export function RoomExit({ mission }: RoomExitProps) {
       setStatus(room.message)
       return
     }
+    // 계단을 올라 방 앞 화면으로 넘어갑니다. 방 앞 화면이 없으면 바로 도착합니다.
+    if (exitScene.landing) {
+      const landingScene = exitScene.landing
+      void runPageTransition(
+        () => {
+          setLanding(true)
+          setStatus(landingScene.idle)
+        },
+        () => preloadImages([landingScene.image, ...(exitScene.arrivalBackground ? [exitScene.arrivalBackground] : [])]),
+      )
+      return
+    }
+    arriveAtRoom()
+  }
+
+  function arriveAtRoom() {
     setArrived(true)
     setStatus(exitScene.copy.success)
     window.setTimeout(() => {
       setCelebrate(true)
       playSfx('escapeSuccess')
     }, ARRIVE_MS)
+  }
+
+  /** 방 앞의 문을 눌러 열고, 방 안으로 들어갑니다. */
+  function openDoor() {
+    if (opening || arrived) return
+    setOpening(true)
+    setHintStairs(false)
+    setStatus(exitScene.landing?.opening ?? '')
+    window.setTimeout(arriveAtRoom, DOOR_OPEN_MS)
   }
 
   async function goToResult() {
@@ -115,14 +151,39 @@ export function RoomExit({ mission }: RoomExitProps) {
   }
 
   const celebration = exitScene.celebration
+  const landingScene = exitScene.landing
   const background = arrived && exitScene.arrivalBackground ? exitScene.arrivalBackground : exitScene.backgroundImage
+  const door = landingScene?.door
 
   return (
     <div className="explore-screen explore-screen--gallery explore-screen--composite exit-screen">
       <div className="explore-stage-16x9 exit-stage">
-        <img className="exit-bg" src={background} alt={arrived ? 'Your room' : 'Homestay'} />
+        {landing && landingScene && exitScene.arrivalBackground ? (
+          <>
+            <img className="exit-bg exit-bg--layer" src={exitScene.arrivalBackground} alt="Your room" />
+            {!arrived ? (
+              <img
+                className={`exit-bg exit-bg--layer exit-bg--landing${opening ? ' is-opening' : ''}`}
+                style={door ? { transformOrigin: `${door.left + door.width / 2}% ${door.top + door.height / 2}%` } : undefined}
+                src={landingScene.image}
+                alt="Upstairs"
+              />
+            ) : null}
+            {!arrived && !opening && door ? (
+              <button
+                type="button"
+                className={['room-spot', hintStairs ? 'is-hint' : ''].filter(Boolean).join(' ')}
+                style={{ left: `${door.left}%`, top: `${door.top}%`, width: `${door.width}%`, height: `${door.height}%` }}
+                aria-label={landingScene.label ?? 'Door'}
+                onClick={openDoor}
+              />
+            ) : null}
+          </>
+        ) : (
+          <img className="exit-bg" src={background} alt={arrived ? 'Your room' : 'Homestay'} />
+        )}
 
-        {!arrived
+        {!arrived && !landing
           ? rooms.map((room) => (
               <button
                 key={room.id}
@@ -143,7 +204,7 @@ export function RoomExit({ mission }: RoomExitProps) {
           </div>
         </header>
 
-        {!arrived ? (
+        {!arrived && !landing ? (
           <button type="button" className={`room-listen${hintListen ? ' is-hint' : ''}`} onClick={listen}>
             ▶ Listen to {speaker?.name ?? 'Sarah'}
           </button>

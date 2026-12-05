@@ -137,7 +137,7 @@ export function LearnPage() {
               <div className="arrivals-card-top">
                 {note ? (
                   <span className={`arrivals-badge arrivals-badge--${note.who}`}>
-                    {note.who === 'you' ? 'You say' : 'Officer asks'}
+                    {note.who === 'you' ? 'You say' : note.who === 'host' ? 'Host says' : 'Officer asks'}
                   </span>
                 ) : (
                   <span />

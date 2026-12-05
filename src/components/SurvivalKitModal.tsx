@@ -159,7 +159,7 @@ export function SurvivalKitModal({ isOpen, onClose }: SurvivalKitModalProps) {
               : 'talk'
   const memo = MEMOS[memoStage]
 
-  const isOfficerLine = (en: string) => (learnNotes[en]?.who ?? (en.endsWith('?') ? 'officer' : 'you')) === 'officer'
+  const isOfficerLine = (en: string) => (learnNotes[en]?.who ?? (en.endsWith('?') ? 'officer' : 'you')) !== 'you'
   const phrasePages = [
     { title: 'Officer asks', sub: '심사관의 질문', items: expressions.filter((item) => isOfficerLine(item.en)) },
     { title: 'You say', sub: '내가 할 말', items: expressions.filter((item) => !isOfficerLine(item.en)) },
