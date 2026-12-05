@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import { resolveMission } from '../data/missions/resolveMission'
 import { speak, useStopSpeechOnLeave } from '../lib/tts/ttsClient'
 import { useGameStore } from '../store/gameStore'
+import { useProgressStore } from '../store/progressStore'
 import { useReviewStore } from '../store/reviewStore'
 import { starRating } from '../utils/scoring'
 import './ResultPage.css'
@@ -30,6 +31,7 @@ export function ResultPage() {
   const hintCount = useGameStore((state) => state.hintCount)
   const mistakes = useGameStore((state) => state.mistakes)
   const addReviewItems = useReviewStore((state) => state.addReviewItems)
+  const completeMission = useProgressStore((state) => state.completeMission)
   const navigate = useNavigate()
   const mission = resolveMission(storedMission)
   const resultCopy = mission.result ?? { headline: 'You escaped the airport!', stampTop: 'AUCKLAND', stampBottom: 'ESCAPED' }
@@ -58,6 +60,11 @@ export function ResultPage() {
       })),
     )
   }, [addReviewItems, mission.id, mistakes, reviewReady])
+
+  // 결과 화면까지 오면 이 미션을 마친 것으로 기억해, 다음 장소(숙소 등)를 엽니다.
+  useEffect(() => {
+    completeMission(mission.id)
+  }, [completeMission, mission.id])
 
   useEffect(() => () => window.clearTimeout(leaveTimer.current), [])
 
